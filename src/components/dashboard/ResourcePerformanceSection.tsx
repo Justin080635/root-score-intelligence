@@ -32,7 +32,7 @@ const METRIC_VISUAL_META: Record<
     trendTone: 'positive' | 'caution' | 'neutral';
   }
 > = {
-  material_recovery_rate: {
+  production_yield: {
     icon: Recycle,
     accentColor: 'forest',
     valueTone: 'forest',
@@ -40,15 +40,15 @@ const METRIC_VISUAL_META: Record<
     demoTrendLabel: '+1.1 pts vs prior',
     trendTone: 'positive',
   },
-  loss_intensity: {
+  avoidable_loss_rate: {
     icon: TrendingDown,
     accentColor: 'terracotta',
     valueTone: 'terracotta',
-    demoSparkline: [10.2, 9.8, 9.5, 9.1],
+    demoSparkline: [10.4, 9.8, 9.5, 9.1],
     demoTrendLabel: 'Needs line check',
     trendTone: 'caution',
   },
-  spoilage_rate: {
+  inventory_spoilage_rate: {
     icon: PackageX,
     accentColor: 'harvest',
     valueTone: 'harvest',
@@ -60,7 +60,7 @@ const METRIC_VISUAL_META: Record<
     icon: Zap,
     accentColor: 'citrus',
     valueTone: 'forest',
-    demoSparkline: [328, 321, 319, 312],
+    demoSparkline: [334, 329, 322, 318],
     demoTrendLabel: 'Diesel share high',
     trendTone: 'neutral',
   },

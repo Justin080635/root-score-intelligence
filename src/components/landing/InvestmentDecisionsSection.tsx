@@ -1,98 +1,118 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { MOTION_TRANSITION_STORY, SECTION_VIEWPORT } from '../../theme/motion';
 
+const VALUE_STEPS = [
+  {
+    number: '01',
+    title: 'Understand where losses occur',
+    description:
+      'Pinpoint which production batches, warm storage rooms, or backup fuel runs are quietly draining cash.',
+  },
+  {
+    number: '02',
+    title: 'Investigate improvement opportunities',
+    description:
+      'See whether changing shift schedules, upgrading drying, adding cold storage, or shifting power sources tackles the real cause.',
+  },
+  {
+    number: '03',
+    title: 'Evaluate the financial implications of proposed improvements',
+    description:
+      'Compare upfront equipment costs against realistic annual savings—including cautious slower-season months—before spending or borrowing.',
+  },
+] as const;
+
 export function InvestmentDecisionsSection() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.section
+      id="the-value"
       initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={SECTION_VIEWPORT}
       transition={MOTION_TRANSITION_STORY}
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+      className="scroll-mt-20 border-t border-[#DDE3DD] bg-white py-16 sm:py-24"
     >
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="space-y-6 lg:col-span-6">
-          <div>
-            <p className="text-[13px] font-semibold text-[#174B3A]">
-              Investment &amp; financing readiness
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left: Plain-Language Decision Progression */}
+          <div className="lg:col-span-6">
+            <p className="text-[13px] font-semibold text-[#347C65]">
+              Clearer business decisions
             </p>
             <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#202B27] text-balance sm:text-4xl">
-              Better-informed equipment and financing decisions
+              Make your next business decision with better information.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#4A5851]">
-              Buying cold storage, mechanical dryers, or solar-hybrid power is
-              a major commitment. Knowing where losses actually occur lets you
-              test whether an upgrade pays for itself—before taking on debt.
+
+            <ol className="mt-8 divide-y divide-[#DDE3DD] border-y border-[#DDE3DD]">
+              {VALUE_STEPS.map((step) => (
+                <li key={step.number} className="py-5">
+                  <div className="flex items-baseline gap-3">
+                    <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-[#174B3A] tabular-nums">
+                      {step.number}
+                    </span>
+                    <h3 className="text-base font-bold text-[#202B27]">
+                      {step.title}
+                    </h3>
+                  </div>
+                  <p className="mt-1.5 pl-7 text-sm leading-relaxed text-[#4A5851]">
+                    {step.description}
+                  </p>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-4 text-xs leading-relaxed text-[#4A5851]">
+              Evaluations always reflect your actual records and clear
+              assumptions—never guaranteed returns or automated lending decisions.
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-[22px] border border-[#DDE3DD] bg-white shadow-xs">
-            <div className="aspect-[16/10] w-full overflow-hidden bg-[#E9EFE8]">
-              <img
-                src="/src/assets/images/editorial_owner_operations_1796001731183.jpg"
-                alt="Plant owner and operations manager reviewing production records and equipment budgets together overlooking the factory floor"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <p className="border-t border-[#DDE3DD] px-5 py-4 text-[13px] leading-relaxed text-[#4A5851]">
-              Where sufficient operating records exist, compare upfront
-              equipment costs against realistic annual savings and loan
-              repayment schedules.
-            </p>
-          </div>
-        </div>
+          {/* Right: Human Context + Calm Upgrade Comparison Example */}
+          <div className="space-y-5 lg:col-span-6">
+            <div className="overflow-hidden rounded-[22px] border border-[#DDE3DD] bg-[#F7F6F0]">
+              <div className="aspect-[16/10] w-full overflow-hidden bg-[#E9EFE8]">
+                <img
+                  src="/src/assets/images/editorial_owner_operations_1796001731183.jpg"
+                  alt="Food-processing business owner and operations lead reviewing production records together"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              </div>
 
-        <div className="space-y-6 lg:col-span-6">
-          <div className="relative overflow-hidden rounded-[22px] border border-[#DDE3DD] bg-[#E9EFE8] shadow-xs">
-            <div className="aspect-[4/3] w-full overflow-hidden">
-              <img
-                src="/src/assets/images/solar_coldroom_model_1796031330999.jpg"
-                alt="3D architectural cutaway model of a solar-assisted modular cold storage facility for agro-processing operations"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="rs-surface-glass m-4 rounded-xl border p-4 sm:absolute sm:inset-x-4 sm:bottom-4 sm:m-0">
-              <p className="text-[13px] font-semibold text-[#174B3A]">
-                Example upgrade case · Solar-assisted cold storage
-              </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#202B27]">
-                Connects documented ambient storage spoilage directly against equipment upfront cost, running expenses, and slower-month sensitivity.
-              </p>
-            </div>
-          </div>
+              <div className="border-t border-[#DDE3DD] bg-white p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-[#174B3A]">
+                    Example: Checking if a cold room pays for itself
+                  </p>
+                  <span className="font-[family-name:var(--font-mono)] text-[11px] font-medium text-[#6E4B0A]">
+                    Illustrative example
+                  </span>
+                </div>
 
-          <div className="rounded-[20px] border border-[#DDE3DD] bg-white p-6 shadow-xs">
-            <h3 className="text-base font-semibold text-[#202B27]">
-              Clear financial metrics—without hiding assumptions
-            </h3>
-            <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-lg bg-[#F7F6F0] px-3 py-2">
-                <span className="font-semibold text-[#174B3A]">Investment cost</span>
-                <p className="mt-0.5 text-[#4A5851]">Upfront quote &amp; running cost</p>
-              </div>
-              <div className="rounded-lg bg-[#F7F6F0] px-3 py-2">
-                <span className="font-semibold text-[#174B3A]">Estimated savings</span>
-                <p className="mt-0.5 text-[#4A5851]">Tied to logged losses &amp; fuel</p>
-              </div>
-              <div className="rounded-lg bg-[#F7F6F0] px-3 py-2">
-                <span className="font-semibold text-[#174B3A]">Payback &amp; scenarios</span>
-                <p className="mt-0.5 text-[#4A5851]">Normal vs. slower harvest tests</p>
-              </div>
-              <div className="rounded-lg bg-[#F7F6F0] px-3 py-2">
-                <span className="font-semibold text-[#174B3A]">Repayment coverage</span>
-                <p className="mt-0.5 text-[#4A5851]">Compare savings to loan terms</p>
+                <div className="mt-4 grid grid-cols-3 gap-3 rounded-xl bg-[#F7F6F0] p-3.5 text-xs">
+                  <div>
+                    <span className="block text-[#4A5851]">Logged spoilage</span>
+                    <strong className="mt-0.5 block font-[family-name:var(--font-mono)] text-sm text-[#8F3824] tabular-nums">
+                      2,040 kg
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[#4A5851]">Cold room cost</span>
+                    <strong className="mt-0.5 block font-[family-name:var(--font-mono)] text-sm text-[#202B27] tabular-nums">
+                      NGN 18.5M
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[#4A5851]">Est. payback</span>
+                    <strong className="mt-0.5 block font-[family-name:var(--font-mono)] text-sm text-[#174B3A] tabular-nums">
+                      2.9 – 4.1 yrs
+                    </strong>
+                  </div>
+                </div>
               </div>
             </div>
-            <p className="mt-3.5 border-t border-[#DDE3DD] pt-3 text-xs leading-relaxed text-[#4A5851]">
-              Results always depend on the quality and completeness of your
-              available records. Root Score Intelligence never guarantees
-              financial savings, scores business credit, grants loans, or
-              predicts borrower default.
-            </p>
           </div>
         </div>
       </div>

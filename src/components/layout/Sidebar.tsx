@@ -55,7 +55,7 @@ export function Sidebar({
             aria-label="Root Score Workspace Overview"
           >
             {collapsed ? (
-              <BrandMark className="h-8 w-8 shrink-0" />
+              <BrandMark className="h-8 w-8 shrink-0" tone="light" />
             ) : (
               <BrandWordmark tone="light" />
             )}

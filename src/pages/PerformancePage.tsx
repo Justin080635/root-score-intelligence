@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
+  ArrowRight,
   ChevronDown,
   Factory,
   Gauge,
   Package,
+  TrendingUp,
   Zap,
 } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import claritySculpture from '../assets/images/clarity_stack_sculpture_1796031329639.jpg';
 import { EnergyBalanceDiagram } from '../components/illustrations/EnergyBalanceDiagram';
 import { MaterialFlowDiagram } from '../components/illustrations/MaterialFlowDiagram';
@@ -15,7 +17,10 @@ import { WorkspaceModeToolbar } from '../components/operational/OperationalUiPri
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, InteractiveCard } from '../components/ui/Card';
+import { VisualisationCard } from '../components/ui/ChartFrame';
+import { EvidenceBadge } from '../components/ui/EvidenceBadge';
 import { InfoTooltip } from '../components/ui/InfoTooltip';
+import { TrendLineChart } from '../components/ui/InteractiveCharts';
 import { AnimatedTabPanel, CollapsiblePanel } from '../components/ui/MotionPrimitives';
 import { PageHeader } from '../components/ui/PageHeader';
 import { useBusinessProfile } from '../services/businessProfileService';
@@ -26,6 +31,7 @@ import { TERMINOLOGY_DICTIONARY, type TerminologyKey } from '../terminology/dict
 import type { DataViewMode } from '../types/dashboard';
 
 type VisualDiagramTab = 'material_flow' | 'spoilage_pathway' | 'energy_balance';
+type HistoricalMetricSeries = 'yield_vs_loss' | 'spoilage_rate' | 'energy_intensity';
 
 const PILLAR_TERMINOLOGY_KEYS: Record<string, TerminologyKey> = {
   avoidable_loss_rate: 'avoidable_loss_rate',
@@ -36,27 +42,31 @@ const PILLAR_TERMINOLOGY_KEYS: Record<string, TerminologyKey> = {
 
 const PILLAR_ACCENTS: Record<
   string,
-  { bar: string; valueText: string; badge: string }
+  { bar: string; valueText: string; badge: string; contextBenchmark: string }
 > = {
   production_yield: {
     bar: 'from-[#174B3A] via-[#347C65] to-transparent',
     valueText: 'text-[#174B3A]',
     badge: 'bg-[#E9EFE8] text-[#174B3A]',
+    contextBenchmark: 'Peels & bran (14.4%) kept separate from avoidable waste',
   },
   avoidable_loss_rate: {
     bar: 'from-[#C96C55] via-[#C96C55]/50 to-transparent',
     valueText: 'text-[#8F3824]',
     badge: 'bg-[#FBF0ED] text-[#8F3824]',
+    contextBenchmark: 'Includes wet mash spills & scorched drying batches',
   },
   inventory_spoilage_rate: {
     bar: 'from-[#D9A441] via-[#D9A441]/50 to-transparent',
     valueText: 'text-[#6E4B0A]',
     badge: 'bg-[#FDF7EA] text-[#6E4B0A]',
+    contextBenchmark: 'Driven by >72h ambient yard holding of raw cassava',
   },
   energy_intensity: {
     bar: 'from-[#C6D65A] via-[#347C65] to-transparent',
     valueText: 'text-[#174B3A]',
     badge: 'bg-[#E9EFE8] text-[#174B3A]',
+    contextBenchmark: 'Backup diesel adds cost sensitivity during grid outages',
   },
 };
 
@@ -67,6 +77,8 @@ export function PerformancePage() {
   const { syncedWorkspaceIdentity } = useBusinessProfile();
 
   const [diagramTab, setDiagramTab] = useState<VisualDiagramTab>('material_flow');
+  const [historySeries, setHistorySeries] =
+    useState<HistoricalMetricSeries>('yield_vs_loss');
   const [expandedPillarId, setExpandedPillarId] = useState<string | null>(null);
 
   const viewMode: DataViewMode =
@@ -162,6 +174,185 @@ export function PerformancePage() {
         </div>
       </section>
 
+      {/* Asymmetric Analytical Workspace: Primary Finding (5 cols) + Historical Period Trend (7 cols) */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Card tone="emphasis" radius="feature" className="flex flex-col justify-between p-6 lg:col-span-5">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#C6D65A]">
+                {isIllustrative ? 'Primary operational finding' : 'Analytical readiness focus'}
+              </p>
+              <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#E9EFE8]/80">
+                {payload.periodLabel}
+              </span>
+            </div>
+
+            <h2 className="text-xl font-bold leading-snug tracking-tight text-white [text-wrap:balance] sm:text-2xl">
+              {isIllustrative
+                ? 'Ambient yard storage >72h and unweighed drying loss account for the widest recoverable margin'
+                : 'Verified batch weights, storage counts, and fuel logs unlock plant-level benchmarks'}
+            </h2>
+
+            <p className="text-sm leading-relaxed text-[#E9EFE8]/90">
+              {isIllustrative
+                ? 'In this sample quarter, 2,040 kg of cassava spoiled before peeling and 2,685 kg remained an unexplained drying/transfer difference. Confirming intermediate weights separates real waste from moisture evaporation before capital spending.'
+                : 'Root Score keeps raw intake, saleable goods, unavoidable peels/bran, and unexplained gaps strictly apart so operational losses are never misstated.'}
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/15 bg-white/10 p-4 text-xs">
+              <div>
+                <p className="text-[#E9EFE8]/75">Saleable recovery</p>
+                <p className="mt-0.5 font-[family-name:var(--font-mono)] text-lg font-semibold text-[#C6D65A] tabular-nums">
+                  {isIllustrative ? '74.2%' : '--'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[#E9EFE8]/75">Unreconciled mass gap</p>
+                <p className="mt-0.5 font-[family-name:var(--font-mono)] text-lg font-semibold text-white tabular-nums">
+                  {isIllustrative ? '2,685 kg' : '-- kg'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-xs">
+            <span className="text-[#E9EFE8]/85">
+              {isIllustrative
+                ? 'Next step: test cold storage impact'
+                : 'Start in Clean Workspace or Demo'}
+            </span>
+            <Link
+              to={`/app/investments${modeQuerySuffix}`}
+              className="inline-flex items-center gap-1.5 font-semibold text-[#C6D65A] hover:text-white whitespace-nowrap"
+            >
+              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Investment Appraisal</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </Card>
+
+        <div className="lg:col-span-7">
+          <VisualisationCard
+            title="Historical period comparisons"
+            description={
+              isIllustrative
+                ? 'Compare multi-month trends across yield, avoidable loss, storage spoilage, and energy intensity (Sample fixture).'
+                : 'Period-over-period trajectories render once historical reporting intervals are recorded and verified.'
+            }
+            unitLabel={
+              historySeries === 'energy_intensity' ? 'kWh-eq / tonne' : '% of input or stock'
+            }
+            periodLabel="Q2 – Q4 2026"
+            status={isIllustrative ? 'pending_setup' : 'awaiting_data'}
+            legend={
+              historySeries === 'yield_vs_loss'
+                ? [
+                    { label: 'Production yield (%)', colorHex: '#174B3A' },
+                    { label: 'Avoidable loss (%)', colorHex: '#C96C55', dashed: true },
+                  ]
+                : historySeries === 'spoilage_rate'
+                  ? [{ label: 'Inventory spoilage (%)', colorHex: '#D9A441' }]
+                  : [{ label: 'Energy intensity (kWh-eq/t)', colorHex: '#347C65', dashed: true }]
+            }
+            headerAction={
+              <div
+                className="flex flex-wrap rounded-xl border border-[#DDE3DD] bg-[#F7F6F0] p-1"
+                role="tablist"
+                aria-label="Select historical performance metric"
+              >
+                {(
+                  [
+                    { id: 'yield_vs_loss', label: 'Yield & Loss' },
+                    { id: 'spoilage_rate', label: 'Spoilage' },
+                    { id: 'energy_intensity', label: 'Energy' },
+                  ] as const
+                ).map((tab) => {
+                  const active = historySeries === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setHistorySeries(tab.id)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-[#174B3A] text-white shadow-xs'
+                          : 'text-[#4A5851] hover:text-[#174B3A]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            }
+            emptyHeadline="Awaiting closed historical reporting periods"
+            emptyDescription="Time-series comparisons never fabricate missing quarters. Record multiple weeks of operations or switch to Sample Demo to inspect multi-month trends."
+            className="h-full"
+          >
+            {isIllustrative ? (
+              historySeries === 'yield_vs_loss' ? (
+                <TrendLineChart
+                  ariaLabel="Quarterly yield versus avoidable loss trend"
+                  labels={['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']}
+                  yAxisSuffix="%"
+                  series={[
+                    {
+                      id: 'yield',
+                      label: 'Production yield',
+                      color: '#174B3A',
+                      unit: '%',
+                      values: [70.2, 71.0, 71.8, 72.6, 73.4, 74.2],
+                    },
+                    {
+                      id: 'loss',
+                      label: 'Avoidable loss',
+                      color: '#C96C55',
+                      dashed: true,
+                      unit: '%',
+                      values: [11.4, 10.9, 10.4, 9.9, 9.4, 9.1],
+                    },
+                  ]}
+                />
+              ) : historySeries === 'spoilage_rate' ? (
+                <TrendLineChart
+                  ariaLabel="Monthly storage spoilage rate trend"
+                  labels={['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']}
+                  yAxisSuffix="%"
+                  forceZeroFloor
+                  series={[
+                    {
+                      id: 'spoilage',
+                      label: 'Storage spoilage rate',
+                      color: '#D9A441',
+                      unit: '%',
+                      values: [3.2, 3.6, 4.4, 5.3, 5.0, 4.8],
+                    },
+                  ]}
+                />
+              ) : (
+                <TrendLineChart
+                  ariaLabel="Monthly energy intensity trend"
+                  labels={['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']}
+                  series={[
+                    {
+                      id: 'energy',
+                      label: 'Energy intensity (dashed = partial diesel est.)',
+                      color: '#347C65',
+                      dashed: true,
+                      unit: 'kWh-eq/t',
+                      values: [345, 341, 336, 330, 324, 318],
+                    },
+                  ]}
+                />
+              )
+            ) : undefined}
+          </VisualisationCard>
+        </div>
+      </div>
+
       {/* Four Principal Analytical Pillars */}
       <Card tone="default" radius="feature" className="overflow-hidden">
         <CardHeader
@@ -188,6 +379,7 @@ export function PerformancePage() {
                 bar: 'from-[#347C65] via-[#B9CDC4] to-transparent',
                 valueText: 'text-[#174B3A]',
                 badge: 'bg-[#E9EFE8] text-[#174B3A]',
+                contextBenchmark: '',
               };
 
               return (
@@ -218,13 +410,15 @@ export function PerformancePage() {
                           {metric.name} · {metric.periodLabel}
                         </p>
                       </div>
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
-                          isIllustrative ? accent.badge : 'bg-[#E9EFE8]/60 text-[#4A5851]'
-                        }`}
-                      >
-                        {isIllustrative ? 'Sample preview' : 'Awaiting backend'}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {metric.evidenceClass ? (
+                          <EvidenceBadge classification={metric.evidenceClass} />
+                        ) : (
+                          <span className="rounded-md bg-[#E9EFE8]/60 px-2 py-0.5 text-[11px] font-semibold text-[#4A5851] whitespace-nowrap">
+                            Awaiting backend
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="mt-4 flex items-baseline gap-2">
@@ -243,6 +437,12 @@ export function PerformancePage() {
                     <p className="mt-3 text-sm leading-relaxed text-[#202B27]">
                       {metric.explanation}
                     </p>
+                    {isIllustrative && accent.contextBenchmark ? (
+                      <p className="mt-2 rounded-lg border border-[#DDE3DD]/80 bg-white px-3 py-1.5 text-xs text-[#4A5851]">
+                        <strong className="text-[#174B3A]">Key driver:</strong>{' '}
+                        {accent.contextBenchmark}
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="mt-4 border-t border-[#DDE3DD] pt-3">

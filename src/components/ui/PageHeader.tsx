@@ -45,12 +45,9 @@ export function PageHeader({
       <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl">
           {kicker ? (
-            <div className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-4 rounded-full bg-[#347C65]" aria-hidden="true" />
-              <p className="text-[13px] font-semibold text-[#347C65]">
-                {kicker}
-              </p>
-            </div>
+            <p className="text-[13px] font-semibold text-[#347C65]">
+              {kicker}
+            </p>
           ) : null}
 
           <h1 className="mt-2 text-[1.75rem] leading-[1.14] font-bold tracking-tight text-[#174B3A] [text-wrap:balance] sm:text-[2.1rem]">
@@ -61,15 +58,10 @@ export function PageHeader({
           </p>
 
           {metaItems && metaItems.length > 0 ? (
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#4A5851]">
-              {metaItems.map((item, idx) => (
-                <span key={item} className="inline-flex items-center gap-2.5">
-                  <span>{item}</span>
-                  {idx < metaItems.length - 1 ? (
-                    <span className="text-[#B9CDC4]" aria-hidden="true">
-                      ·
-                    </span>
-                  ) : null}
+            <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[#4A5851]">
+              {metaItems.map((item) => (
+                <span key={item} className="inline-flex items-center">
+                  {item}
                 </span>
               ))}
             </div>

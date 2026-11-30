@@ -1,45 +1,33 @@
 interface BrandMarkProps {
   className?: string;
+  tone?: 'dark' | 'light';
 }
 
+export const BRAND_LOGO_SRC = '/assets/aistudio/5794320781557830899_377ab9b8.jpg';
+
 /**
- * Geometric Root Score emblem:
- * - Root Forest (#174B3A) anchor tile
- * - Horizontal foundation bar ("Root": operational foundations)
- * - Three structured measurement columns converging into a Living Green (#347C65)
- *   and Citrus (#C6D65A) evidence node ("Score": structured assessment)
+ * Root Score geometric isometric emblem.
  */
-export function BrandMark({ className = 'h-8 w-8' }: BrandMarkProps) {
+export function BrandMark({
+  className = 'h-8 w-8',
+  tone = 'dark',
+}: BrandMarkProps) {
+  const frameClasses =
+    tone === 'light'
+      ? 'ring-1 ring-white/20 shadow-xs'
+      : 'border border-[#174B3A]/15';
+
   return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
+    <span
+      className={`inline-flex items-center justify-center overflow-hidden rounded-lg bg-[#F5F2EA] ${frameClasses} ${className}`}
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="7" fill="#174B3A" />
-      <path
-        d="M7 23.5H25"
-        stroke="#C6D65A"
-        strokeWidth="2"
-        strokeLinecap="round"
+      <img
+        src={BRAND_LOGO_SRC}
+        alt=""
+        className="h-full w-full scale-[1.35] object-cover"
       />
-      <path
-        d="M10 23.5V16.5M16 23.5V12.5M22 23.5V18"
-        stroke="#E9EFE8"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-      />
-      <path
-        d="M10 16.5L16 12.5L22 9.5"
-        stroke="#347C65"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="22" cy="9.5" r="2.3" fill="#C6D65A" />
-    </svg>
+    </span>
   );
 }
 
@@ -59,7 +47,10 @@ export function BrandWordmark({
 
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <BrandMark className={compact ? 'h-7 w-7 shrink-0' : 'h-8 w-8 shrink-0'} />
+      <BrandMark
+        tone={tone}
+        className={compact ? 'h-7 w-7 shrink-0' : 'h-8 w-8 shrink-0'}
+      />
       <div className="min-w-0 leading-tight">
         <span className={`block truncate text-[15px] font-bold tracking-tight ${titleColor}`}>
           Root Score

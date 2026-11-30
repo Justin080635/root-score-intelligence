@@ -82,8 +82,8 @@ export function Header({
   const sectionRootPath = SECTION_ROOT_PATHS[sectionLabel] ?? '/app';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#174B3A]/10 bg-white/70 backdrop-blur-xl shadow-[0_1px_0_rgba(255,255,255,0.65)]">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-[#174B3A]/10 bg-white/75 backdrop-blur-xl shadow-[0_1px_0_rgba(255,255,255,0.65)]">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:h-[68px] lg:px-8">
         {/* Left: Mobile Trigger + Clean Breadcrumb Context */}
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -113,7 +113,12 @@ export function Header({
         </div>
 
         {/* Right: Segmented Workspace Mode Switch + Account Menu */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+          {isDemoActive ? (
+            <span className="inline-flex items-center rounded-md border border-[#E9D3A3] bg-[#FDF7EA] px-2 py-0.5 text-[11px] font-semibold text-[#6E4B0A] sm:hidden">
+              Sample Demo
+            </span>
+          ) : null}
           {onChangeMode ? (
             <div
               className="hidden items-center rounded-xl border border-[#174B3A]/12 bg-[#E9EFE8]/75 p-1 sm:inline-flex"

@@ -33,6 +33,7 @@ import { VisualisationCard } from '../components/ui/ChartFrame';
 import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SelectInput, TextInput } from '../components/ui/FormElements';
+import { ComparisonBarChart } from '../components/ui/InteractiveCharts';
 import { AnimatedTabPanel } from '../components/ui/MotionPrimitives';
 import { PageHeader } from '../components/ui/PageHeader';
 import { useOperationalWorkspace } from '../services/operationalMockService';
@@ -566,49 +567,109 @@ export function InventoryPage() {
 
             const total = Math.max(1, snapshot.inventoryItems.length);
 
+            const roomStats = new Map<
+              string,
+              { id: string; label: string; kgTotal: number; lotCount: number; hasRisk: boolean }
+            >();
+            snapshot.inventoryItems.forEach((item) => {
+              const existing = roomStats.get(item.location);
+              const kg = item.unit === 'kg' && item.quantityOnHand !== null ? item.quantityOnHand : 0;
+              const risky =
+                item.stockStatus === 'ageing_risk' || item.stockStatus === 'quarantined';
+              roomStats.set(item.location, {
+                id: item.location,
+                label: STORAGE_LOCATION_LABELS[item.location],
+                kgTotal: (existing?.kgTotal ?? 0) + kg,
+                lotCount: (existing?.lotCount ?? 0) + 1,
+                hasRisk: Boolean(existing?.hasRisk || risky),
+              });
+            });
+
+            const roomBars = Array.from(roomStats.values())
+              .sort((a, b) => b.kgTotal - a.kgTotal || b.lotCount - a.lotCount)
+              .map((room) => ({
+                id: room.id,
+                label: room.label,
+                sublabel: `${room.lotCount} ${room.lotCount === 1 ? 'lot' : 'lots'}`,
+                value: room.kgTotal > 0 ? room.kgTotal : room.lotCount,
+                displayValue:
+                  room.kgTotal > 0
+                    ? `${room.kgTotal.toLocaleString('en-NG')} kg`
+                    : `${room.lotCount} ${room.lotCount === 1 ? 'lot' : 'lots'}`,
+                color: room.hasRisk ? '#C96C55' : '#174B3A',
+              }));
+
             return (
-              <VisualisationCard
-                title="Warehouse stock condition overview"
-                description="Live mix of healthy storage lots versus low-stock or ageing watch items across your storage rooms."
-                unitLabel="stock lots"
-                periodLabel={`${snapshot.inventoryItems.length} active`}
-                legend={[
-                  { label: 'Healthy', colorHex: '#174B3A' },
-                  { label: 'Low stock', colorHex: '#D9A441' },
-                  { label: 'Ageing / quarantined', colorHex: '#C96C55' },
-                ]}
-              >
-                <div className="space-y-3">
-                  <div className="flex h-4 w-full overflow-hidden rounded-full bg-[#E9EFE8] p-0.5">
-                    {counts.map((c) => (
-                      <div
-                        key={c.label}
-                        title={`${c.label}: ${c.count} lots`}
-                        style={{
-                          width: `${(c.count / total) * 100}%`,
-                          background: c.gradient,
-                        }}
-                        className="h-full border-r border-white/50 first:rounded-l-full last:rounded-r-full last:border-r-0"
-                      />
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-4 text-xs text-[#4A5851]">
-                    {counts.map((c) => (
-                      <span key={c.label} className="inline-flex items-center gap-1.5">
-                        <span
-                          className="h-2.5 w-2.5 rounded-xs"
-                          style={{ backgroundColor: c.dot }}
-                          aria-hidden="true"
-                        />
-                        <span>{c.label}:</span>
-                        <span className="font-[family-name:var(--font-mono)] font-semibold text-[#202B27]">
-                          {c.count} ({Math.round((c.count / total) * 100)}%)
-                        </span>
-                      </span>
-                    ))}
-                  </div>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                <div className="lg:col-span-6">
+                  <VisualisationCard
+                    title="Warehouse stock condition overview"
+                    description="Live mix of healthy storage lots versus low-stock or ageing watch items across your storage rooms."
+                    unitLabel="stock lots"
+                    periodLabel={`${snapshot.inventoryItems.length} active`}
+                    legend={[
+                      { label: 'Healthy', colorHex: '#174B3A' },
+                      { label: 'Low stock', colorHex: '#D9A441' },
+                      { label: 'Ageing / quarantined', colorHex: '#C96C55' },
+                    ]}
+                    className="h-full"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex h-4 w-full overflow-hidden rounded-full bg-[#E9EFE8] p-0.5">
+                        {counts.map((c) => (
+                          <div
+                            key={c.label}
+                            title={`${c.label}: ${c.count} lots`}
+                            style={{
+                              width: `${(c.count / total) * 100}%`,
+                              background: c.gradient,
+                            }}
+                            className="h-full border-r border-white/50 first:rounded-l-full last:rounded-r-full last:border-r-0"
+                          />
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap gap-4 text-xs text-[#4A5851]">
+                        {counts.map((c) => (
+                          <span key={c.label} className="inline-flex items-center gap-1.5">
+                            <span
+                              className="h-2.5 w-2.5 rounded-xs"
+                              style={{ backgroundColor: c.dot }}
+                              aria-hidden="true"
+                            />
+                            <span>{c.label}:</span>
+                            <span className="font-[family-name:var(--font-mono)] font-semibold text-[#202B27]">
+                              {c.count} ({Math.round((c.count / total) * 100)}%)
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </VisualisationCard>
                 </div>
-              </VisualisationCard>
+
+                <div className="lg:col-span-6">
+                  <VisualisationCard
+                    title="Storage room exposure & capacity split"
+                    description="Click a storage room to filter stock lots by Cold room, Yard, or Dry warehouse."
+                    unitLabel="kg on hand"
+                    periodLabel={`${roomBars.length} rooms`}
+                    legend={[
+                      { label: 'Healthy room', colorHex: '#174B3A' },
+                      { label: 'Contains ageing risk', colorHex: '#C96C55' },
+                    ]}
+                    className="h-full"
+                  >
+                    <ComparisonBarChart
+                      ariaLabel="Storage room distribution"
+                      items={roomBars}
+                      selectedId={locationFilter === 'all' ? null : locationFilter}
+                      onSelect={(id) =>
+                        setLocationFilter((prev) => (prev === id ? 'all' : id))
+                      }
+                    />
+                  </VisualisationCard>
+                </div>
+              </div>
             );
           })() : null}
 

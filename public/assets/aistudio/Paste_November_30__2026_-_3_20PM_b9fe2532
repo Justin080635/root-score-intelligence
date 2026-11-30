@@ -1,0 +1,1044 @@
+# ROOT SCORE INTELLIGENCE — COMPLETE UI/UX TRANSFORMATION
+## Master Frontend Implementation Brief
+
+You are the lead product designer, senior UI/UX engineer, frontend architect and design-system specialist responsible for transforming the existing Root Score Intelligence application into a polished, premium, intuitive and commercially credible product.
+
+This is an IMPLEMENTATION TASK, not an audit, brainstorming exercise or design proposal.
+
+You must modify the existing frontend codebase and produce visible, working improvements.
+
+Do not simply describe what should change. Do not return a report without implementing the changes. Do not replace existing functionality with static mockups.
+
+---
+
+# 1. PRODUCT UNDERSTANDING
+
+Root Score Intelligence is a resource-efficiency and investment intelligence platform for small and medium-sized businesses, initially focusing on food-processing businesses.
+
+It helps business owners understand:
+
+- Where materials and inventory are being lost.
+- How efficiently their business converts inputs into saleable output.
+- Where spoilage, waste and production inefficiencies occur.
+- How much energy their operations consume.
+- What these inefficiencies may be costing the business.
+- Which improvement opportunities may be financially worthwhile.
+- Whether the economics of a proposed improvement justify further consideration.
+- How to communicate documented business performance and improvement opportunities through transparent reports.
+
+The product converts business operating information into understandable insights that support better operational and financial decisions.
+
+It is NOT:
+- A credit-scoring platform.
+- A loan approval or rejection engine.
+- A credit-default prediction system.
+- A replacement for a lender's credit assessment.
+- A guarantee of business savings, profitability or investment returns.
+
+All interface language, illustrations, charts, product explanations and marketing claims must respect these boundaries.
+
+## Core positioning
+
+Better-informed financing decisions. More productive businesses. Less resource waste.
+
+## Brand promise
+
+Turn operational data into better business decisions.
+
+## Brand philosophy
+
+Intelligence, made intuitive.
+
+The product should make sophisticated analysis feel understandable and effortless to use.
+
+---
+
+# 2. PRIMARY AUDIENCE AND BRAND PERSONALITY
+
+## Primary audience: SME owners and operators
+
+Design for an actual business owner, not a data scientist, financial analyst or software engineer.
+
+The typical user may:
+- Run a food-processing or manufacturing business.
+- Manage stock, production, materials, electricity and operating expenses.
+- Have limited time to interpret complicated reports.
+- Know that something is being lost or wasted but struggle to identify exactly where.
+- Make business decisions using spreadsheets, notebooks, receipts and personal experience.
+- Want to understand whether an operational improvement is worth spending money on.
+- Be unfamiliar with technical terminology such as material-loss ratios, energy intensity, NPV and investment appraisal.
+- Be cautious about unfamiliar financial technology products.
+- Want evidence before trusting a recommendation.
+
+Their primary questions are:
+
+1. What is happening in my business?
+2. Where am I losing money or wasting resources?
+3. Why is it happening?
+4. How much could improving it matter financially?
+5. What should I investigate or consider doing next?
+
+Every major page and component should help answer one or more of these questions.
+
+## Brand personality: HUMAN
+
+Root Score should feel:
+- Intelligent without being intimidating.
+- Professional without being cold.
+- Precise without being complicated.
+- Transparent without being defensive.
+- Empowering rather than controlling.
+- Modern without looking like a generic AI product.
+
+Avoid overly technical language, robotic copy, exaggerated claims and generic AI marketing language.
+
+---
+
+# 3. VISUAL DIRECTION — SYNTHESISED FROM THE FIVE REFERENCES
+
+We have reviewed five different design references. Extract their strongest design principles and combine them into one consistent design language.
+
+Do not directly clone any reference.
+
+## Reference 01 — Dark organic-tech SaaS
+
+Borrow:
+- Rich visual depth.
+- Selective dark forest-green surfaces.
+- Subtle glass effects.
+- Premium typographic contrast.
+- Gradient data visualisations.
+- Sophisticated bento layouts.
+
+Avoid:
+- An entirely black or dark application.
+- Generic AI-platform visuals.
+- Fake security and governance claims.
+- Decorative gradients without meaning.
+
+## Reference 02 — Warm nature-inspired website
+
+Borrow:
+- Warm, approachable surfaces.
+- Human and contextual photography.
+- Editorial storytelling.
+- Split image-and-text layouts.
+- Gentle visual transitions.
+
+Avoid:
+- Making Root Score look like an agricultural campaign.
+- Excessive botanical decoration.
+- Generic environmental marketing imagery.
+
+## Reference 03 — Dark fintech SaaS
+
+Borrow:
+- Strong product demonstrations.
+- Asymmetric bento layouts.
+- Large, meaningful product visualisations.
+- Clear four-step explanations.
+- A product-led landing page.
+
+Avoid:
+- Generic financial dashboards.
+- Invented integrations.
+- Fake testimonials, customers or security claims.
+- Generic AI automation language.
+
+## Reference 04 — Light and dark invoice dashboard
+
+Borrow:
+- Hybrid light and dark workspace design.
+- Clear information hierarchy.
+- Contextual KPI cards.
+- Master-detail layouts.
+- Structured tables and filters.
+- Progressive disclosure.
+
+Avoid:
+- Purple and indigo as dominant colours.
+- Invoice and payment metaphors.
+- Excessive table density.
+- Repeating identical four-card KPI layouts on every page.
+
+## Reference 05 — Personal banking and dark investment dashboards
+
+Borrow:
+- Compact floating navigation.
+- KPI cards with embedded charts.
+- Highlighted selected records.
+- Contextual secondary panels.
+- Asymmetric analytical layouts.
+- Large charts with timeframe controls.
+- Floating chart tooltips.
+- Semantic amber and green indicators.
+
+Avoid:
+- Banking cards, personal contacts and payment feeds.
+- Cryptocurrency or trading-terminal aesthetics.
+- Neon effects.
+- Banking metaphors.
+- Decorative metrics without explanations.
+
+---
+
+# 4. ROOT SCORE DESIGN SYSTEM
+
+Use the existing Root Score identity as the foundation.
+
+## Colour palette
+
+Preserve and consistently apply these colours:
+
+- Root Forest: #174B3A
+- Living Green: #347C65
+- Sage Mist: #E9EFE8
+- Warm Parchment: #F7F6F0
+- Citrus: #C6D65A
+- Harvest: #D9A441
+- Terracotta: #C96C55
+- Ink: #202B27
+- Slate: #65736C
+- Border: #DDE3DD
+- White: #FFFFFF
+
+### Colour application
+
+Root Forest:
+Primary navigation, important actions, selected states and important insight surfaces.
+
+Living Green:
+Positive indicators and secondary emphasis.
+
+Sage Mist:
+Soft background sections, selected cards and supporting visual areas.
+
+Warm Parchment:
+Warm page backgrounds and editorial surfaces.
+
+Citrus:
+Selective highlights and important emphasis. Do not use excessively.
+
+Harvest:
+Warnings, attention states and opportunities requiring investigation.
+
+Terracotta:
+Adverse findings, negative performance and concerning indicators.
+
+Ink:
+Main typography and high-contrast information.
+
+Slate:
+Secondary labels, descriptions and supporting information.
+
+### Important colour rule
+
+Colours must communicate meaning.
+
+- Green should not automatically mean a verified financial saving.
+- Amber should indicate attention or caution.
+- Terracotta should communicate adverse findings.
+- Estimated results must be visually distinguishable from confirmed results.
+
+Do not introduce purple or indigo as dominant brand colours.
+
+## Typography
+
+Use Plus Jakarta Sans as the preferred primary typeface, provided it can be implemented reliably in the existing project.
+
+Retain IBM Plex Mono selectively for:
+- Numerical identifiers.
+- Technical metadata.
+- Measurement units.
+- Reference codes.
+- Detailed analytical information.
+
+Do not use monospace for ordinary paragraphs or primary marketing headlines.
+
+Typography must have a clear hierarchy:
+- Strong, expressive page headlines.
+- Readable body copy.
+- Quiet but legible supporting labels.
+- Well-presented numerical values.
+- Consistent spacing and line heights.
+
+## Shape and surfaces
+
+Use:
+- Softly rounded cards.
+- Consistent but varied corner radii.
+- Thin, subtle borders.
+- Restrained shadows.
+- Layered surfaces.
+- Selective glassmorphism.
+- Carefully controlled dark panels.
+
+Avoid:
+- Excessively rounded everything.
+- Every element looking like a pill.
+- Excessive blur.
+- Heavy shadows.
+- Cards nested inside cards without purpose.
+- Excessive decorative borders.
+
+Use visual variation based on the purpose of each component.
+
+A KPI card, chart card, selected-record panel, insight card and action card should not all look identical.
+
+---
+
+# 5. INFORMATION DESIGN PRINCIPLES
+
+The most important requirement is clarity.
+
+A business owner must understand what a number or finding means without needing to understand the underlying formula first.
+
+Use three levels of information:
+
+### Level 1 — Understand
+
+Show:
+- What is happening.
+- Whether it requires attention.
+- What it means for the business.
+
+Use plain language.
+
+### Level 2 — Explore
+
+Allow the user to examine:
+- Supporting charts.
+- Historical comparisons.
+- Production records.
+- Inventory records.
+- Relevant calculations.
+- Explanations.
+
+### Level 3 — Examine
+
+Make technical information accessible when needed:
+- Formulas.
+- Assumptions.
+- Data coverage.
+- Evidence sources.
+- Calculation methodology.
+- Limitations.
+- Data provenance.
+
+Do not hide uncertainty or limitations.
+
+Use tooltips, expandable explanations, detail drawers and contextual information panels where appropriate.
+
+Every important metric should communicate:
+
+1. What is being measured?
+2. What period does it cover?
+3. What does the result mean?
+4. What information supports it?
+5. Is the result calculated, estimated or awaiting confirmation?
+
+Avoid presenting isolated numbers without context.
+
+---
+
+# 6. PUBLIC WEBSITE / LANDING PAGE TRANSFORMATION
+
+The landing page must communicate the product's value immediately.
+
+The current problem to solve is that a visitor should not have to interpret technical terminology to understand what Root Score does.
+
+Do not open with abstract language such as:
+- Resource-efficiency intelligence.
+- Operational intelligence.
+- AI-powered business transformation.
+- Unlock your business potential.
+- Drive sustainable impact.
+
+These phrases do not adequately explain the product to an SME owner.
+
+## Recommended hero direction
+
+Use this as the primary copy direction:
+
+Headline:
+
+**See where your business is losing materials, stock and money.**
+
+Supporting copy:
+
+Root Score helps you understand how efficiently your business uses its materials, inventory and energy, identify where losses may be occurring, and evaluate whether improvements make financial sense.
+
+Primary CTA:
+
+**Explore the platform**
+
+Secondary CTA:
+
+**See how it works**
+
+The wording can be refined for fit, but preserve its clarity and meaning.
+
+The hero must communicate:
+- Who the product serves.
+- What problem it helps solve.
+- What the user can understand or accomplish.
+- Why the product matters.
+
+## Hero visual
+
+Build a strong, realistic product showcase using actual Root Score interface components.
+
+Show a carefully composed analytical workspace with:
+- Production performance.
+- Material usage.
+- Inventory or spoilage information.
+- Energy consumption.
+- An operational finding.
+- An explanation of the financial implications.
+
+The showcase should look like a real working product.
+
+Do not invent functionality or hardcode fake results that appear to be real customer results.
+
+If illustrative data is used, label it clearly as an example.
+
+The hero should be visually compelling without making the interface unreadable.
+
+## Landing page section structure
+
+### Section 1 — Hero
+
+Clear headline, supporting copy, CTAs and product showcase.
+
+### Section 2 — The business problem
+
+Explain the problems owners experience:
+
+- Materials going into production without clear visibility into where they end up.
+- Stock expiring or being damaged.
+- Production output not matching expectations.
+- Energy costs increasing.
+- Unexplained differences between input, output and recorded losses.
+- Difficulty knowing whether an improvement investment is worthwhile.
+
+Use human, relatable language.
+
+### Section 3 — What Root Score helps you understand
+
+Present the main product capabilities:
+
+- Production and material performance.
+- Inventory and spoilage.
+- Energy consumption.
+- Resource efficiency.
+- Financial implications.
+- Improvement investment analysis.
+
+Use distinctive cards or an editorial bento layout.
+
+### Section 4 — How it works
+
+Use four understandable steps:
+
+1. Bring your business information together.
+2. Understand how materials, stock and energy are being used.
+3. Identify where losses and improvement opportunities may exist.
+4. Evaluate the financial implications of possible improvements.
+
+Use clear visual illustrations or actual product screens.
+
+### Section 5 — Product demonstration
+
+Show actual interface views, including operational and analytical screens.
+
+Do not use generic abstract AI illustrations.
+
+### Section 6 — Investment analysis
+
+Explain that the platform helps businesses evaluate the financial implications of proposed improvements.
+
+Use accessible language around:
+- Estimated savings.
+- Investment cost.
+- Loan repayment considerations.
+- Payback period.
+- Scenario analysis.
+- Financial assumptions.
+
+Make it clear that results depend on the quality and completeness of the available data.
+
+### Section 7 — Transparency and trust
+
+Explain that:
+- Results are tied to available business information.
+- Estimates are identified as estimates.
+- Missing information is not automatically treated as zero.
+- Assumptions and limitations are visible.
+- Root Score supports decision-making; it does not guarantee financing or returns.
+
+Do not invent security certifications, customer testimonials, customer logos or partnerships.
+
+### Section 8 — Final CTA
+
+Invite owners to explore how their business information can become clearer operational and financial insight.
+
+## Landing page visual character
+
+The public website should feel:
+- Human.
+- Warm.
+- Premium.
+- Editorial.
+- Immersive.
+- Product-led.
+- Commercially credible.
+
+Use real or appropriately sourced imagery of food processing, manufacturing, production environments, inventory and business owners.
+
+Do not make the entire website a nature photography campaign.
+
+---
+
+# 7. APPLICATION SHELL AND NAVIGATION
+
+Transform the authenticated application into a cohesive professional workspace.
+
+Recommended direction:
+
+- Warm light background.
+- Forest-green navigation.
+- Clean, compact navigation rail or sidebar.
+- Clear selected-page state.
+- Consistent page headers.
+- Responsive layouts.
+- Contextual panels where useful.
+- Selective dark analytical surfaces.
+
+A floating or compact navigation system may be used if it improves usability and fits the existing application structure.
+
+Do not blindly reproduce the 56px floating navigation from the banking reference if it makes navigation difficult.
+
+The navigation must remain understandable, accessible and usable.
+
+Preserve the existing application routes:
+
+- Overview `/app`
+- Operations
+- Inventory
+- Energy
+- Performance
+- Investment Analysis
+- Reports
+- Business Profile
+- Team
+- Settings
+
+Do not delete, rename or break existing routes.
+
+## Navigation labels
+
+Use straightforward language.
+
+Where technical labels are necessary, provide helpful explanations.
+
+Do not introduce new pages unless the existing architecture requires them.
+
+---
+
+# 8. PAGE-BY-PAGE APPLICATION TRANSFORMATION
+
+Every page must have a distinct purpose and appropriate information architecture.
+
+## A. OVERVIEW
+
+Primary user question:
+
+**How is my business doing?**
+
+Design an informative business overview.
+
+Potential components:
+- Business overview header.
+- Reporting period selector.
+- Key performance indicators.
+- Production and resource trends.
+- Important findings.
+- Inventory and spoilage highlights.
+- Energy performance.
+- Recent activity.
+- Recommended areas to investigate.
+
+Do not turn the Overview into a wall of numbers.
+
+KPI cards should have:
+- Clear labels.
+- Values.
+- Relevant periods.
+- Small visual trends where meaningful.
+- Plain-language explanations.
+- Evidence or data status where applicable.
+
+Use an asymmetric layout where it improves hierarchy.
+
+A contextual insight panel may highlight an important finding and explain why it matters.
+
+## B. OPERATIONS
+
+Primary user question:
+
+**What has my business produced, and what happened to the materials used?**
+
+This page should feel like a professional production workspace.
+
+Use the master-detail pattern from Reference 04 and Reference 05.
+
+Suggested layout:
+- Production batch list.
+- Search and filters.
+- Production date and status.
+- Selected batch details.
+- Inputs and output.
+- Saleable production.
+- Recorded losses and by-products.
+- Unexplained differences.
+- Supporting metrics.
+
+The selected batch should have a clear visual state.
+
+The detail area should make it easy to understand the production process and its results.
+
+Preserve the existing production batch wizard and its functionality.
+
+## C. INVENTORY
+
+Primary user question:
+
+**What stock do I have, and what is being lost?**
+
+Design a clear inventory management workspace.
+
+Use:
+- Inventory overview.
+- Stock list.
+- Search and filters.
+- Selected stock-item details.
+- Stock movement history.
+- Expiry information.
+- Spoilage records.
+- Relevant warnings.
+
+Make the difference between normal stock movement and spoilage understandable.
+
+Use clear visual statuses and avoid clutter.
+
+Preserve the existing inventory ledger, movement and spoilage functionality.
+
+## D. ENERGY
+
+Primary user question:
+
+**How is energy being consumed in my business?**
+
+Design an analytical energy workspace.
+
+Use:
+- Energy consumption overview.
+- Historical trend charts.
+- Energy source breakdown where data supports it.
+- Consumption by period.
+- Energy intensity where valid.
+- Cost information where available.
+- Contextual explanations.
+- Data coverage and evidence indicators.
+
+Use meaningful chart controls and tooltips.
+
+Do not display invented energy sources or results.
+
+## E. PERFORMANCE
+
+Primary user question:
+
+**How efficiently are my business resources being used?**
+
+This page should feel like the main analytical workspace.
+
+Use:
+- Material performance.
+- Production yield.
+- Avoidable losses.
+- Spoilage.
+- Energy intensity.
+- Historical comparisons.
+- Supporting charts.
+- Important findings.
+
+Make charts readable and explanatory.
+
+Use asymmetric layouts to give the most important findings more space.
+
+Provide expandable calculation details.
+
+## F. INVESTMENT ANALYSIS
+
+Primary user question:
+
+**Does this improvement make financial sense?**
+
+This is a particularly important product area.
+
+Build a refined financial analysis workspace.
+
+Present:
+- Proposed improvement.
+- Estimated investment cost.
+- Relevant baseline information.
+- Estimated gross savings.
+- Incremental operating costs.
+- Estimated net savings.
+- Financing assumptions.
+- Loan repayment information where available.
+- Savings coverage of repayment where valid.
+- Payback period.
+- Net present value.
+- Conservative, base and optimistic scenarios where supported.
+- Sensitivity analysis.
+
+Use clear separation between:
+- Observed information.
+- Calculated results.
+- Estimated assumptions.
+- User-provided inputs.
+
+Never imply that a projected saving is guaranteed.
+
+Do not create false precision.
+
+Make the explanation of each financial metric accessible to a business owner.
+
+Technical formulas can be placed in expandable detail sections.
+
+## G. REPORTS
+
+Primary user question:
+
+**What can I confidently communicate about my business?**
+
+Create a professional reporting workspace.
+
+Use:
+- Report list.
+- Report categories or filters.
+- Selected report preview.
+- Reporting period.
+- Business information.
+- Key findings.
+- Data coverage.
+- Evidence classification.
+- Assumptions and limitations.
+- Export or sharing actions only where existing functionality supports them.
+
+Reports must distinguish between documented, self-reported and estimated information.
+
+Do not imply that a report guarantees loan eligibility.
+
+## H. BUSINESS PROFILE
+
+This is the business identity and operational context page.
+
+It must not be treated as a generic settings form.
+
+Use clear sections for:
+- Business name and identity.
+- Industry.
+- Business type.
+- Production context.
+- Operating information.
+- Relevant business details.
+- Other existing profile fields.
+
+Separate business information from personal account settings.
+
+## I. TEAM
+
+Create a clear team management experience consistent with the design system.
+
+Preserve existing roles and permissions.
+
+Do not invent advanced team functionality.
+
+## J. SETTINGS
+
+Keep settings focused on personal account preferences and existing application configuration.
+
+Do not mix it with Business Profile.
+
+---
+
+# 9. CHARTS AND DATA VISUALISATION
+
+Charts are central to Root Score.
+
+They must be understandable, accurate and useful.
+
+Use appropriate chart types:
+
+- Line charts for changes over time.
+- Bar charts for comparisons.
+- Stacked bars where components make sense.
+- Donut charts only when proportions are meaningful.
+- Area charts for cumulative or continuous trends where appropriate.
+- Tables for detailed records.
+- Tooltips for exact values and supporting context.
+
+Charts should include:
+- Meaningful titles.
+- Clear units.
+- Appropriate axes.
+- Time periods.
+- Legends where necessary.
+- Tooltips.
+- Empty states.
+- Responsive behaviour.
+
+Use semantic colours from the Root Score palette.
+
+Do not use decorative charts that do not represent actual data.
+
+Do not hardcode fictional values into production metrics.
+
+If synthetic data is necessary for the demo, clearly label it as illustrative.
+
+---
+
+# 10. EMPTY STATES, LOADING AND DATA QUALITY
+
+The application must handle incomplete data gracefully.
+
+Do not display a sea of empty cards, unexplained dashes or misleading zero values.
+
+Create useful empty states that explain:
+- What information is missing.
+- Why it is needed.
+- What the user can do next.
+
+Use appropriate statuses:
+
+- Calculated.
+- Estimated.
+- Insufficient data.
+- Invalid input.
+- Awaiting confirmation.
+
+Keep evidence classification separate from calculation status.
+
+Missing data must not be represented as zero.
+
+Where appropriate, distinguish:
+- No data recorded.
+- Data not sufficient to calculate.
+- Result available but estimated.
+- Result available and calculated.
+
+Maintain the existing Illustrative Example functionality and make the illustrative nature obvious.
+
+---
+
+# 11. MICRO-INTERACTIONS AND MOTION
+
+Use purposeful, subtle motion.
+
+Recommended timings:
+
+- Button feedback: 150–200ms.
+- Card hover: 180–220ms.
+- Tabs: 180–250ms.
+- Drawers and modals: 220–300ms.
+- Page content transitions: 200–300ms.
+- Larger storytelling transitions: 350–600ms.
+
+Use:
+- Smooth hover states.
+- Clear selected states.
+- Subtle chart animations.
+- Refined modal and drawer transitions.
+- Gentle loading skeletons.
+- Responsive dropdowns and filters.
+
+Avoid:
+- Excessive animation.
+- Constant floating elements.
+- Motion that delays information.
+- Distracting gradients.
+- Unnecessary page transitions.
+
+Respect reduced-motion preferences.
+
+---
+
+# 12. RESPONSIVENESS AND ACCESSIBILITY
+
+Test and refine the application for:
+
+- Desktop: 1440 × 900.
+- Laptop: 1280 × 800.
+- Tablet.
+- Mobile: 390 × 844.
+
+Requirements:
+- No horizontal overflow.
+- Navigation remains usable.
+- Charts resize appropriately.
+- Tables have usable mobile alternatives.
+- Cards reflow intelligently.
+- Text remains readable.
+- Buttons have appropriate touch targets.
+- Keyboard navigation works.
+- Focus states are visible.
+- Colour is not the only way information is communicated.
+
+Do not simply shrink desktop layouts to fit mobile.
+
+Redesign component arrangements where necessary.
+
+---
+
+# 13. TECHNICAL IMPLEMENTATION CONSTRAINTS
+
+This is a frontend transformation.
+
+The existing architecture uses React, TypeScript, Vite and Tailwind.
+
+Claude is responsible for backend architecture, database schemas and intelligence engines.
+
+Therefore:
+
+DO NOT:
+- Rewrite the backend.
+- Replace the database.
+- Change existing API contracts.
+- Invent backend endpoints.
+- Replace real application logic with mock functionality.
+- Remove working user flows.
+- Break existing routing.
+- Remove existing forms.
+- Change calculation logic.
+- Hardcode demo figures into production views.
+- Introduce unnecessary dependencies.
+
+DO:
+- Inspect the existing frontend structure.
+- Reuse existing components where appropriate.
+- Improve shared design tokens.
+- Create reusable visual components.
+- Maintain TypeScript correctness.
+- Preserve existing state and interaction logic.
+- Keep the existing operational data workflows functional.
+- Improve the visual experience without damaging the product.
+
+If an element requires backend functionality that does not currently exist, design the frontend state honestly. Do not pretend the functionality is connected.
+
+---
+
+# 14. IMPLEMENTATION ORDER
+
+Do not spend the entire task auditing.
+
+Work through the following implementation sequence:
+
+### Phase 1 — Shared design foundation
+- Typography.
+- Colour tokens.
+- Backgrounds and surfaces.
+- Buttons.
+- Inputs.
+- Cards.
+- Navigation.
+- Page headers.
+- Chart styling.
+- Status indicators.
+- Responsive foundations.
+
+### Phase 2 — Public landing page
+- Rewrite unclear copy.
+- Improve hero.
+- Build a credible product showcase.
+- Implement the problem and solution narrative.
+- Build the how-it-works section.
+- Add the investment-analysis explanation.
+- Improve trust and transparency sections.
+- Improve the final CTA.
+
+### Phase 3 — Application shell
+- Improve navigation.
+- Improve page structure.
+- Improve selected states.
+- Improve responsiveness.
+- Standardise spacing and component behaviour.
+
+### Phase 4 — Core analytical pages
+Prioritise:
+1. Overview.
+2. Operations.
+3. Inventory.
+4. Energy.
+5. Performance.
+6. Investment Analysis.
+7. Reports.
+
+### Phase 5 — Supporting pages
+- Business Profile.
+- Team.
+- Settings.
+
+### Phase 6 — Quality assurance
+- Test routes.
+- Test existing interactions.
+- Test responsive behaviour.
+- Check charts.
+- Check empty states.
+- Check console errors.
+- Check TypeScript and build.
+
+If time or context limits prevent completion, finish the current phase cleanly and report precisely what remains. Do not claim unfinished work is complete.
+
+---
+
+# 15. DEFINITION OF DONE
+
+This task is complete only when actual frontend modifications have been made.
+
+You must provide:
+
+1. A list of files changed.
+2. A concise description of the implemented changes.
+3. The pages and components actually updated.
+4. Confirmation that existing functionality was preserved.
+5. Build and TypeScript results.
+6. Any tests performed and their results.
+7. Screenshots or visual previews of the actual implemented application, where available.
+8. A clear list of incomplete work and any blockers.
+
+Do not return only a design proposal or an audit.
+
+Do not report an improvement unless it is visible in the actual implementation.
+
+Do not claim tests passed if they were not executed.
+
+---
+
+# FINAL DESIGN PRINCIPLE
+
+Root Score Intelligence should not look like a generic AI dashboard, a personal banking application, a cryptocurrency terminal or a sustainability campaign.
+
+It should look and feel like a sophisticated, human-centred business intelligence product built for real business owners.
+
+The experience should communicate:
+
+**Understand your business. See where resources are being lost. Make better-informed decisions.**
+
+The user should never feel that they need to become a data analyst to use Root Score.
+
+Make the intelligence sophisticated. Make the experience intuitive.
+
+Now inspect the existing codebase briefly, then begin implementing the transformation in the specified order. Prioritise visible, working changes over lengthy analysis.

@@ -7,11 +7,10 @@ import { BrandMark } from '../ui/BrandMark';
 import { LinkButton } from '../ui/Button';
 
 const NAV_LINKS = [
-  { label: 'The problem', href: '#operational-reality' },
-  { label: 'Capabilities', href: '#capabilities' },
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'Product preview', href: '#product-experience' },
-  { label: 'Transparency', href: '#transparency' },
+  { label: 'The problem', href: '#the-problem' },
+  { label: 'Product', href: '#the-product' },
+  { label: 'Decisions', href: '#the-value' },
+  { label: 'Get started', href: '#final-cta' },
 ] as const;
 
 export function PublicNavbar() {
@@ -40,8 +39,8 @@ export function PublicNavbar() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#DDE3DD]/90 bg-[#F7F6F0]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#DDE3DD]/90 bg-[#F7F6F0]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <Link
           to="/"
@@ -53,10 +52,10 @@ export function PublicNavbar() {
           </span>
         </Link>
 
-        {/* Zone 2: Clean single-line navigation links */}
+        {/* Zone 2: Concise single-line navigation links */}
         <nav
           aria-label="Public page navigation"
-          className="hidden items-center gap-6 lg:flex"
+          className="hidden items-center gap-7 lg:flex"
         >
           {NAV_LINKS.map((item) => (
             <a
@@ -69,7 +68,7 @@ export function PublicNavbar() {
           ))}
         </nav>
 
-        {/* Zone 3: Single primary action + Mobile trigger */}
+        {/* Zone 3: Primary CTA + Mobile trigger */}
         <div className="flex shrink-0 items-center gap-3">
           <div className="hidden sm:flex">
             <LinkButton
@@ -78,7 +77,7 @@ export function PublicNavbar() {
               size="sm"
               className="min-h-[40px] px-4"
             >
-              <span>Explore the platform</span>
+              <span>Explore Root Score</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </LinkButton>
           </div>
@@ -148,7 +147,7 @@ export function PublicNavbar() {
                   size="md"
                   className="w-full"
                 >
-                  <span>Explore the platform</span>
+                  <span>Explore Root Score</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </LinkButton>
               </div>

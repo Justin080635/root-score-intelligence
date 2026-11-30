@@ -1,109 +1,137 @@
 import { useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Factory,
-  Landmark,
-  Package,
-  Zap,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { DEMO_ENERGY_RECORDS, DEMO_INVENTORY_ITEMS, DEMO_PRODUCTION_RECORDS } from '../../data/operationalDemo';
 import { DEFAULT_WORKSPACE_IDENTITY } from '../../data/workspacePreview';
 import { dashboardService } from '../../services/dashboardService';
-import { deriveAttentionItems } from '../../utils/attentionItems';
-import { MaterialFlowDiagram } from '../illustrations/MaterialFlowDiagram';
+import { STORAGE_LOCATION_LABELS } from '../../utils/operationalValidation';
+import { OperationalFlowSection } from '../dashboard/OperationalFlowSection';
+import { ResourcePerformanceSection } from '../dashboard/ResourcePerformanceSection';
 import { LinkButton } from '../ui/Button';
+import { EvidenceBadge } from '../ui/EvidenceBadge';
+import { ComparisonBarChart, TrendLineChart } from '../ui/InteractiveCharts';
 import { AnimatedTabPanel } from '../ui/MotionPrimitives';
 
-type PreviewView = 'overview' | 'flow' | 'investment';
+type ProductTab = 'performance' | 'production' | 'inventory' | 'energy';
 
 export function ProductExperienceSection() {
-  const [activeView, setActiveView] = useState<PreviewView>('overview');
+  const [activeTab, setActiveTab] = useState<ProductTab>('performance');
 
   const demoPayload = useMemo(
     () => dashboardService.getDashboardData('q4-2026', 'illustrative_demo'),
     [],
   );
-  const attentionItems = useMemo(
-    () => deriveAttentionItems(demoPayload),
-    [demoPayload],
-  );
 
-  const baseScenario = demoPayload.investment.scenarios[0];
-  const conservativeScenario = demoPayload.investment.scenarios[1];
+  const energyTotals = useMemo(() => {
+    let kwh = 0;
+    let kwhSpend = 0;
+    let litres = 0;
+    let litresSpend = 0;
+    let kg = 0;
+    let kgSpend = 0;
+
+    for (const rec of DEMO_ENERGY_RECORDS) {
+      const qty = rec.quantity ?? 0;
+      if (rec.unit === 'kWh') {
+        kwh += qty;
+        kwhSpend += rec.costNgn ?? 0;
+      } else if (rec.unit === 'litres') {
+        litres += qty;
+        litresSpend += rec.costNgn ?? 0;
+      } else {
+        kg += qty;
+        kgSpend += rec.costNgn ?? 0;
+      }
+    }
+
+    return { kwh, kwhSpend, litres, litresSpend, kg, kgSpend };
+  }, []);
+
+  const storageRooms = useMemo(() => {
+    const map = new Map<string, { kg: number; lots: number; hasRisk: boolean }>();
+    for (const item of DEMO_INVENTORY_ITEMS) {
+      if (item.unit !== 'kg' || item.quantityOnHand === null) continue;
+      const prev = map.get(item.location) ?? { kg: 0, lots: 0, hasRisk: false };
+      prev.kg += item.quantityOnHand;
+      prev.lots += 1;
+      if (item.stockStatus !== 'healthy') prev.hasRisk = true;
+      map.set(item.location, prev);
+    }
+    return Array.from(map.entries()).map(([room, stats]) => ({
+      id: room,
+      label: STORAGE_LOCATION_LABELS[room as keyof typeof STORAGE_LOCATION_LABELS] ?? room,
+      sublabel: `${stats.lots} ${stats.lots === 1 ? 'lot' : 'lots'}`,
+      value: stats.kg,
+      displayValue: `${stats.kg.toLocaleString('en-NG')} kg`,
+      color: stats.hasRisk ? '#C96C55' : '#174B3A',
+    }));
+  }, []);
 
   return (
     <section
-      id="product-experience"
-      className="scroll-mt-20 border-y border-[#DDE3DD] bg-white py-16 sm:py-24"
+      id="the-product"
+      className="scroll-mt-20 py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-[13px] font-semibold text-[#174B3A]">
-              Inside the product
+            <p className="text-[13px] font-semibold text-[#347C65]">
+              Inside Root Score
             </p>
             <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#202B27] text-balance sm:text-4xl">
-              Calm, structured visibility when you step inside
+              See what&apos;s happening inside your business.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#4A5851] sm:text-base">
-              Preview the interactive workspace screens using clearly labelled
-              example data—or open a clean workspace to enter your own business
-              records.
+            <p className="mt-3 text-base leading-relaxed text-[#4A5851]">
+              Bring daily production, inventory, energy, and overall performance
+              together in one calm workspace—with illustrative sample records
+              shown below.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <LinkButton to="/app?mode=demo" variant="primary" size="md">
-              <span>Open sample workspace</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </LinkButton>
-            <LinkButton to="/app" variant="secondary" size="md" className="bg-[#F7F6F0]">
-              Start clean workspace
-            </LinkButton>
-          </div>
+          <LinkButton to="/app?mode=demo" variant="secondary" size="md" className="self-start lg:self-auto">
+            <span>Open interactive demo</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </LinkButton>
         </div>
 
-        {/* Curated Editorial Product Walkthrough Frame */}
-        <div className="mt-10 overflow-hidden rounded-[24px] border border-[#DDE3DD] bg-[#F7F6F0] shadow-[0_18px_42px_-16px_rgba(23,75,58,0.12)]">
-          {/* Top Workspace Frame Header */}
-          <div className="flex flex-col gap-3 border-b border-[#DDE3DD] bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#4A5851]">
+        {/* One Strong Product Showcase Using Actual Application Components */}
+        <div className="mt-10 overflow-hidden rounded-[24px] border border-[#DDE3DD] bg-white shadow-[0_20px_48px_-22px_rgba(23,75,58,0.16)]">
+          {/* Workspace Frame Header */}
+          <div className="flex flex-col gap-3 border-b border-[#DDE3DD] bg-[#F7F6F0] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-center sm:gap-2.5">
               <span className="font-semibold text-[#174B3A]">
-                Workspace preview
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-medium text-[#202B27]">
                 {DEFAULT_WORKSPACE_IDENTITY.businessName}
               </span>
-              <span aria-hidden="true">·</span>
+              <span className="hidden text-[#B9CDC4] sm:inline" aria-hidden="true">
+                ·
+              </span>
               <span className="font-medium text-[#6E4B0A]">
-                Sample demonstration figures
+                Illustrative sample data · Q4 2026
               </span>
             </div>
 
             <div
-              className="flex flex-wrap self-start rounded-xl border border-[#DDE3DD] bg-[#F7F6F0] p-1 sm:inline-flex sm:self-auto"
               role="tablist"
-              aria-label="Choose workspace screen to preview"
+              aria-label="Choose business area to inspect"
+              className="flex flex-wrap rounded-xl border border-[#DDE3DD] bg-white p-1"
             >
               {(
                 [
-                  { id: 'overview', label: 'Overview & KPIs' },
-                  { id: 'flow', label: 'Material flow' },
-                  { id: 'investment', label: 'Upgrade check' },
+                  { id: 'performance', label: 'Business performance' },
+                  { id: 'production', label: 'Production' },
+                  { id: 'inventory', label: 'Inventory' },
+                  { id: 'energy', label: 'Energy' },
                 ] as const
               ).map((tab) => {
-                const isActive = activeView === tab.id;
+                const active = activeTab === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveView(tab.id)}
-                    className={`min-h-[36px] rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition-all duration-150 whitespace-nowrap ${
-                      isActive
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`min-h-[34px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+                      active
                         ? 'bg-[#174B3A] text-white shadow-xs'
                         : 'text-[#4A5851] hover:text-[#174B3A]'
                     }`}
@@ -115,227 +143,222 @@ export function ProductExperienceSection() {
             </div>
           </div>
 
-          <div className="p-4 sm:p-6 lg:p-8">
-            <AnimatedTabPanel activeKey={activeView}>
-              {activeView === 'overview' ? (
+          {/* Showcase Canvas Reusing Real Dashboard & Chart Components */}
+          <div className="bg-[#F7F6F0]/45 p-4 sm:p-6 lg:p-8">
+            <AnimatedTabPanel activeKey={activeTab}>
+              {activeTab === 'performance' ? (
                 <div className="space-y-6">
-                  {/* Readiness & Coverage Row */}
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    {[
-                      {
-                        icon: Factory,
-                        area: 'Production batches',
-                        count: '8 batches',
-                        detail: 'Raw intake, finished flour & garri, normal peels & waste',
-                      },
-                      {
-                        icon: Package,
-                        area: 'Inventory & spoilage',
-                        count: '6 lots · 3 spoilage logs',
-                        detail: 'Ambient yard holding durations & warehouse counts',
-                      },
-                      {
-                        icon: Zap,
-                        area: 'Power & thermal fuel',
-                        count: '7 energy records',
-                        detail: 'Grid electricity (kWh), diesel (litres) & LPG separated',
-                      },
-                    ].map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <div
-                          key={item.area}
-                          className="rounded-2xl border border-[#DDE3DD] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#347C65]/45 hover:shadow-sm"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <p className="text-[13px] font-semibold text-[#174B3A]">
-                                {item.area}
-                              </p>
-                              <p className="mt-1.5 font-[family-name:var(--font-mono)] text-xl font-semibold text-[#202B27] tabular-nums">
-                                {item.count}
-                              </p>
-                            </div>
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9EFE8] text-[#174B3A]">
-                              <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-                            </span>
-                          </div>
-                          <p className="mt-2.5 text-[13px] leading-relaxed text-[#4A5851]">
-                            {item.detail}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <ResourcePerformanceSection
+                    metrics={demoPayload.metrics}
+                    periodLabel={demoPayload.periodLabel}
+                    isIllustrative
+                  />
 
-                  {/* Four Core Indicators + Attention Highlights */}
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-7">
-                      {demoPayload.metrics.map((m) => (
+                  <div className="rounded-2xl border border-[#DDE3DD] bg-white p-5">
+                    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#174B3A]">
+                          Weekly finished output vs avoidable loss (%)
+                        </h3>
+                        <p className="text-xs text-[#4A5851]">
+                          Select or hover any week to read exact sample figures.
+                        </p>
+                      </div>
+                      <span className="font-[family-name:var(--font-mono)] text-xs text-[#4A5851]">
+                        Illustrative trend
+                      </span>
+                    </div>
+                    <TrendLineChart
+                      ariaLabel="Sample 6-week production yield and avoidable loss trajectory"
+                      labels={['Oct W3', 'Oct W4', 'Nov W1', 'Nov W2', 'Nov W3', 'Nov W4']}
+                      yAxisSuffix="%"
+                      height={195}
+                      series={[
+                        {
+                          id: 'yield',
+                          label: 'Saleable yield',
+                          color: '#174B3A',
+                          unit: '%',
+                          values: [71.4, 72.1, 72.8, 73.1, 73.9, 74.2],
+                        },
+                        {
+                          id: 'loss',
+                          label: 'Avoidable loss',
+                          color: '#C96C55',
+                          dashed: true,
+                          unit: '%',
+                          values: [10.4, 10.1, 9.8, 9.5, 9.3, 9.1],
+                        },
+                      ]}
+                    />
+                  </div>
+                </div>
+              ) : null}
+
+              {activeTab === 'production' ? (
+                <div className="space-y-6">
+                  <OperationalFlowSection resourceFlow={demoPayload.resourceFlow} />
+
+                  <div className="rounded-2xl border border-[#DDE3DD] bg-white p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE3DD] pb-3">
+                      <h3 className="text-sm font-semibold text-[#174B3A]">
+                        Sample production batch logbook
+                      </h3>
+                      <span className="text-xs text-[#4A5851]">
+                        3 of {DEMO_PRODUCTION_RECORDS.length} sample batches
+                      </span>
+                    </div>
+                    <div className="mt-2 divide-y divide-[#E9EFE8] text-xs">
+                      {DEMO_PRODUCTION_RECORDS.slice(0, 3).map((batch) => (
                         <div
-                          key={m.id}
-                          className="rounded-2xl border border-[#DDE3DD] bg-white p-4 transition-all duration-200 hover:border-[#347C65]/45"
+                          key={batch.id}
+                          className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between"
                         >
-                          <p className="text-[13px] font-semibold text-[#4A5851]">{m.name}</p>
-                          <div className="mt-2 flex items-baseline gap-2">
-                            <span className="font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#174B3A] tabular-nums">
-                              {m.valueDisplay}
-                            </span>
-                            <span className="text-[13px] text-[#4A5851]">{m.unitDisplay}</span>
+                          <div>
+                            <p className="font-semibold text-[#202B27]">
+                              <span className="mr-2 font-[family-name:var(--font-mono)] text-[#174B3A]">
+                                {batch.batchReference}
+                              </span>
+                              {batch.productName}
+                            </p>
+                            <p className="mt-0.5 text-[#4A5851]">
+                              {batch.materialsUsed
+                                .map((m) => `${m.quantity?.toLocaleString('en-NG') ?? '—'} kg ${m.materialName}`)
+                                .join(' + ')}{' '}
+                              →{' '}
+                              <strong className="text-[#174B3A]">
+                                {batch.saleableOutput.quantity?.toLocaleString('en-NG') ?? '—'} kg output
+                              </strong>
+                            </p>
                           </div>
-                          <p className="mt-1.5 text-[13px] leading-relaxed text-[#4A5851]">
-                            {m.coverageNote}
-                          </p>
+                          <EvidenceBadge
+                            classification={
+                              batch.evidenceStatus === 'supported_by_evidence'
+                                ? 'documented'
+                                : 'self_reported'
+                            }
+                          />
                         </div>
                       ))}
                     </div>
-
-                    <div className="rounded-2xl border border-[#DDE3DD] bg-white p-5 lg:col-span-5">
-                      <div className="flex items-center justify-between gap-2 border-b border-[#DDE3DD] pb-3">
-                        <h3 className="text-base font-semibold text-[#202B27]">
-                          Needs your attention
-                        </h3>
-                        <span className="font-[family-name:var(--font-mono)] text-xs text-[#4A5851]">
-                          {attentionItems.length} signals
-                        </span>
-                      </div>
-                      <ul className="mt-3.5 divide-y divide-[#E9EFE8]">
-                        {attentionItems.slice(0, 3).map((sig) => (
-                          <li key={sig.id} className="py-2.5 first:pt-0 last:pb-0">
-                            <div className="flex items-start gap-2.5">
-                              {sig.severity === 'action_required' || sig.severity === 'caution' ? (
-                                <AlertTriangle
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#B47E19]"
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <CheckCircle2
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#347C65]"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <div>
-                                <p className="text-[13px] font-semibold text-[#202B27]">
-                                  {sig.title}
-                                </p>
-                                <p className="mt-0.5 text-[13px] leading-relaxed text-[#4A5851]">
-                                  {sig.whyItMatters}
-                                </p>
-                              </div>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
                   </div>
                 </div>
               ) : null}
 
-              {activeView === 'flow' ? (
-                <div className="rounded-2xl border border-[#DDE3DD] bg-white p-4 sm:p-6">
-                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                    <div>
-                      <h3 className="text-base font-semibold text-[#202B27]">
-                        Material balance &amp; loss breakdown
-                      </h3>
-                      <p className="mt-1 text-[13px] text-[#4A5851]">
-                        Interactive diagram separating finished goods and normal crop by-products from avoidable waste and unexplained gaps.
+              {activeTab === 'inventory' ? (
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="rounded-2xl border border-[#DDE3DD] bg-white p-5 lg:col-span-7">
+                    <h3 className="text-sm font-semibold text-[#174B3A]">
+                      Where current stock is held (kg on hand)
+                    </h3>
+                    <p className="mt-1 text-xs text-[#4A5851]">
+                      Warm yard rooms with ageing stock stand out immediately from cool storage.
+                    </p>
+                    <div className="mt-4">
+                      <ComparisonBarChart
+                        ariaLabel="Illustrative warehouse stock by room"
+                        items={storageRooms}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 rounded-2xl border border-[#DDE3DD] bg-white p-5 lg:col-span-5">
+                    <h3 className="text-sm font-semibold text-[#174B3A]">
+                      Spoilage &amp; ageing watch
+                    </h3>
+                    <div className="rounded-xl border border-[#E9C2B8] bg-[#FBF0ED]/70 p-4 text-xs">
+                      <p className="font-semibold text-[#8F3824]">
+                        Raw cassava holding &gt;72 hours in open yard
+                      </p>
+                      <p className="mt-1 leading-relaxed text-[#4A5851]">
+                        2,040 kg spoiled before peeling across ambient yard holding queues.
                       </p>
                     </div>
-                    <span className="text-[13px] font-medium text-[#174B3A]">
-                      Select any stream to inspect
-                    </span>
+                    <div className="rounded-xl border border-[#C5D5CA] bg-[#E9EFE8]/65 p-4 text-xs">
+                      <p className="font-semibold text-[#174B3A]">
+                        Dry warehouse &amp; cold room lots healthy
+                      </p>
+                      <p className="mt-1 leading-relaxed text-[#4A5851]">
+                        Bagged flour, garri, and chilled plantain lots remain within safe storage age.
+                      </p>
+                    </div>
                   </div>
-                  <MaterialFlowDiagram flow={demoPayload.resourceFlow} />
                 </div>
               ) : null}
 
-              {activeView === 'investment' ? (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                  <div className="rs-surface-emphasis rounded-2xl border p-6 text-white lg:col-span-5">
-                    <p className="text-[13px] font-semibold text-[#C6D65A]">
-                      Example equipment upgrade
-                    </p>
-                    <h3 className="mt-2 text-xl font-bold tracking-tight">
-                      {demoPayload.investment.opportunityTitle}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#E9EFE8]/90">
-                      Grounded in 2,040 kg of recorded ambient spoilage across perishable raw tuber lots before upgrading to solar-assisted cold storage.
-                    </p>
-
-                    <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-4 text-[13px]">
-                      <div>
-                        <p className="text-[#E9EFE8]/80">Upfront equipment cost</p>
-                        <p className="mt-1 font-[family-name:var(--font-mono)] text-base font-semibold text-white tabular-nums">
-                          {demoPayload.investment.estimatedProjectCost}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[#E9EFE8]/80">Repayment check</p>
-                        <p className="mt-1 font-medium text-[#C6D65A]">
-                          {demoPayload.investment.loanRepaymentSummary}
-                        </p>
-                      </div>
+              {activeTab === 'energy' ? (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div className="rounded-2xl border border-[#DDE3DD] bg-white p-4">
+                      <p className="text-xs font-medium text-[#4A5851]">
+                        Grid &amp; generator power
+                      </p>
+                      <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#174B3A] tabular-nums">
+                        {energyTotals.kwh.toLocaleString('en-NG')} kWh
+                      </p>
+                      <p className="mt-1 text-xs text-[#4A5851]">
+                        NGN {energyTotals.kwhSpend.toLocaleString('en-NG')} logged
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-[#DDE3DD] bg-white p-4">
+                      <p className="text-xs font-medium text-[#4A5851]">
+                        Diesel &amp; petrol fuel
+                      </p>
+                      <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#6E4B0A] tabular-nums">
+                        {energyTotals.litres.toLocaleString('en-NG')} litres
+                      </p>
+                      <p className="mt-1 text-xs text-[#4A5851]">
+                        NGN {energyTotals.litresSpend.toLocaleString('en-NG')} logged
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-[#DDE3DD] bg-white p-4">
+                      <p className="text-xs font-medium text-[#4A5851]">
+                        Dryer LPG gas
+                      </p>
+                      <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#202B27] tabular-nums">
+                        {energyTotals.kg.toLocaleString('en-NG')} kg
+                      </p>
+                      <p className="mt-1 text-xs text-[#4A5851]">
+                        NGN {energyTotals.kgSpend.toLocaleString('en-NG')} logged
+                      </p>
                     </div>
                   </div>
 
-                  <div className="space-y-4 rounded-2xl border border-[#DDE3DD] bg-white p-6 lg:col-span-7">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE3DD] pb-3">
-                      <div className="flex items-center gap-2">
-                        <Landmark className="h-4 w-4 text-[#174B3A]" aria-hidden="true" />
-                        <h3 className="text-base font-semibold text-[#202B27]">
-                          Normal vs. cautious season check
-                        </h3>
-                      </div>
-                      <span className="text-xs font-medium text-[#4A5851]">
-                        Planning estimate · not a credit score
-                      </span>
+                  <div className="rounded-2xl border border-[#DDE3DD] bg-white p-5">
+                    <h3 className="text-sm font-semibold text-[#174B3A]">
+                      Energy spend by source (units never blended)
+                    </h3>
+                    <div className="mt-3">
+                      <ComparisonBarChart
+                        ariaLabel="Illustrative energy spend by source"
+                        items={[
+                          {
+                            id: 'diesel',
+                            label: 'Diesel',
+                            sublabel: 'Backup generators & cold storage',
+                            value: 775750,
+                            displayValue: 'NGN 775,750',
+                            color: '#D9A441',
+                          },
+                          {
+                            id: 'grid',
+                            label: 'Grid electricity',
+                            sublabel: 'Main milling line & facility',
+                            value: 472500,
+                            displayValue: 'NGN 472,500',
+                            color: '#174B3A',
+                          },
+                          {
+                            id: 'lpg',
+                            label: 'Dryer LPG',
+                            sublabel: 'Flash drying & roasting',
+                            value: 378000,
+                            displayValue: 'NGN 378,000',
+                            color: '#347C65',
+                          },
+                        ]}
+                      />
                     </div>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      {[baseScenario, conservativeScenario]
-                        .filter(Boolean)
-                        .map((scen) => (
-                          <div
-                            key={scen.id}
-                            className="rounded-xl border border-[#DDE3DD] bg-[#FAF9F5] p-4"
-                          >
-                            <p className="text-[13px] font-semibold text-[#174B3A]">
-                              {scen.scenarioName}
-                            </p>
-                            <div className="mt-3 grid grid-cols-2 gap-3 text-[13px]">
-                              <div>
-                                <p className="text-[#4A5851]">Net savings / yr</p>
-                                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-semibold text-[#202B27] tabular-nums">
-                                  {scen.netProjectedSavings}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-[#4A5851]">Simple payback</p>
-                                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-semibold text-[#174B3A] tabular-nums">
-                                  {scen.paybackPeriod}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-[#4A5851]">Savings coverage</p>
-                                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-semibold text-[#174B3A] tabular-nums">
-                                  {scen.scrValue}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-[#4A5851]">Long-term value</p>
-                                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-semibold text-[#202B27] tabular-nums">
-                                  {scen.npvValue}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-
-                    <p className="text-[13px] leading-relaxed text-[#4A5851]">
-                      Estimates depend on your recorded facility baselines and open operating assumptions—never guaranteed financial returns or lender approvals.
-                    </p>
                   </div>
                 </div>
               ) : null}

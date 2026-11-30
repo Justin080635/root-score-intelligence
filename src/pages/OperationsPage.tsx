@@ -149,31 +149,26 @@ export function OperationsPage() {
       key: 'batchReference',
       header: 'Batch & Product',
       render: (row) => (
-        <div className="min-w-[165px]">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedBatchId(row.id);
-            }}
-            className="text-left font-[family-name:var(--font-mono)] text-xs font-semibold text-[#174B3A] hover:underline"
-          >
-            {row.batchReference}
-          </button>
+        <div className="min-w-[140px]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedBatchId(row.id);
+              }}
+              className="text-left font-[family-name:var(--font-mono)] text-xs font-semibold text-[#174B3A] hover:underline"
+            >
+              {row.batchReference}
+            </button>
+            <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#65736C] tabular-nums">
+              {row.productionDate}
+            </span>
+          </div>
           <p className="mt-0.5 text-xs font-medium text-[#202B27]">
             {row.productName}
           </p>
         </div>
-      ),
-    },
-    {
-      key: 'productionDate',
-      header: 'Date',
-      numeric: true,
-      render: (row) => (
-        <span className="whitespace-nowrap text-[#4A5851]">
-          {row.productionDate}
-        </span>
       ),
     },
     {
@@ -194,7 +189,7 @@ export function OperationsPage() {
     },
     {
       key: 'saleableOutput',
-      header: 'Saleable Output',
+      header: 'Output',
       align: 'right',
       numeric: true,
       render: (row) => (
@@ -641,6 +636,83 @@ export function OperationsPage() {
                         </p>
                       </div>
                     </div>
+
+                    {/* Inline Batch Mass Balance Bar */}
+                    {selectedMassSummary.totalMaterialsInputKg !== null &&
+                    selectedMassSummary.totalMaterialsInputKg > 0 ? (() => {
+                      const batchParts = [
+                        {
+                          label: 'Saleable',
+                          kg: selectedMassSummary.saleableOutputKg ?? 0,
+                          color: '#174B3A',
+                        },
+                        {
+                          label: 'By-products',
+                          kg: selectedMassSummary.totalByProductsKg ?? 0,
+                          color: '#347C65',
+                        },
+                        {
+                          label: 'Losses',
+                          kg: selectedMassSummary.totalRecordedLossesKg ?? 0,
+                          color: '#C96C55',
+                        },
+                        {
+                          label: 'Unaccounted',
+                          kg: Math.max(0, selectedMassSummary.unaccountedDifferenceKg ?? 0),
+                          color: '#D9A441',
+                        },
+                      ].filter((p) => p.kg > 0);
+                      const batchDenom = Math.max(
+                        1,
+                        batchParts.reduce((s, p) => s + p.kg, 0),
+                      );
+                      return (
+                        <div className="rounded-xl border border-[#DDE3DD] bg-white p-3 space-y-2">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="font-semibold text-[#174B3A]">
+                              Entered batch weight split
+                            </span>
+                            <span className="font-[family-name:var(--font-mono)] text-[#4A5851] tabular-nums">
+                              {selectedRecord.status === 'draft'
+                                ? 'Draft — awaiting final output'
+                                : `${batchDenom.toLocaleString('en-NG')} kg accounted`}
+                            </span>
+                          </div>
+                          {batchParts.length > 0 ? (
+                            <>
+                              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#E9EFE8]">
+                                {batchParts.map((part) => (
+                                  <div
+                                    key={part.label}
+                                    title={`${part.label}: ${part.kg.toLocaleString('en-NG')} kg`}
+                                    style={{
+                                      width: `${(part.kg / batchDenom) * 100}%`,
+                                      backgroundColor: part.color,
+                                    }}
+                                    className="h-full border-r border-white/50 last:border-r-0"
+                                  />
+                                ))}
+                              </div>
+                              <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#4A5851]">
+                                {batchParts.map((part) => (
+                                  <span key={part.label} className="inline-flex items-center gap-1">
+                                    <span
+                                      className="h-2 w-2 rounded-xs"
+                                      style={{ backgroundColor: part.color }}
+                                      aria-hidden="true"
+                                    />
+                                    <span>{part.label}</span>
+                                    <span className="font-[family-name:var(--font-mono)] font-semibold text-[#202B27] tabular-nums">
+                                      {Math.round((part.kg / batchDenom) * 100)}%
+                                    </span>
+                                  </span>
+                                ))}
+                              </div>
+                            </>
+                          ) : null}
+                        </div>
+                      );
+                    })() : null}
 
                     {/* Inputs Used */}
                     <div>

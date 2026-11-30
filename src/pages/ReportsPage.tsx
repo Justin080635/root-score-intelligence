@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
   FileCheck2,
   FileSpreadsheet,
   FileText,
@@ -173,6 +175,7 @@ export function ReportsPage() {
   const [selectedReportId, setSelectedReportId] = useState<string>(
     'quarterly-resource-brief',
   );
+  const [copiedNotice, setCopiedNotice] = useState(false);
 
   const viewMode: DataViewMode =
     urlDemo || snapshot.mode === 'demo' ? 'illustrative_demo' : 'awaiting_data';
@@ -504,14 +507,46 @@ export function ReportsPage() {
 
               {/* Actions */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DDE3DD] pt-4">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => window.print()}
-                >
-                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Print preview</span>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => window.print()}
+                  >
+                    <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Print preview</span>
+                  </Button>
+
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      const summaryText = [
+                        `${selectedReport.title} (${payload.periodLabel}) — ${syncedWorkspaceIdentity.businessName}`,
+                        `Status: ${isIllustrative ? 'Illustrative Preview' : 'Draft Structure'}`,
+                        ...selectedReport.sections.map(
+                          (s) => `${s.heading}: ${isIllustrative ? s.demoDetail : s.cleanDetail}`,
+                        ),
+                        `Boundary: ${selectedReport.assumptionsAndLimits.join(' ')}`,
+                      ].join('\n\n');
+                      navigator.clipboard?.writeText(summaryText).catch(() => {});
+                      setCopiedNotice(true);
+                      window.setTimeout(() => setCopiedNotice(false), 3000);
+                    }}
+                  >
+                    {copiedNotice ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#347C65]" aria-hidden="true" />
+                        <span>Summary copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Copy summary brief</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
 
                 <Button
                   variant="secondary"

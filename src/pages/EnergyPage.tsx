@@ -15,6 +15,7 @@ import { VisualisationCard } from '../components/ui/ChartFrame';
 import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SelectInput, TextInput } from '../components/ui/FormElements';
+import { ComparisonBarChart } from '../components/ui/InteractiveCharts';
 import { PageHeader } from '../components/ui/PageHeader';
 import { useOperationalWorkspace } from '../services/operationalMockService';
 import type { EnergyRecord } from '../types/operational';
@@ -301,27 +302,36 @@ export function EnergyPage() {
           </div>
 
           {(() => {
-            const costByCarrier = new Map<string, { label: string; cost: number; count: number; color: string; grad: string }>();
-            const carrierStyleMap: Record<string, { color: string; grad: string }> = {
-              grid_electricity: { color: '#174B3A', grad: 'linear-gradient(90deg, #174B3A 0%, #347C65 100%)' },
-              generator_electricity: { color: '#C6D65A', grad: 'linear-gradient(90deg, #8DA032 0%, #C6D65A 100%)' },
-              diesel: { color: '#D9A441', grad: 'linear-gradient(90deg, #B47E19 0%, #D9A441 100%)' },
-              petrol: { color: '#C96C55', grad: 'linear-gradient(90deg, #B55741 0%, #C96C55 100%)' },
-              lpg: { color: '#347C65', grad: 'linear-gradient(90deg, #256852 0%, #529B82 100%)' },
+            const costByCarrier = new Map<string, { id: string; label: string; cost: number; count: number; color: string }>();
+            const costByStage = new Map<string, { id: string; label: string; cost: number; count: number }>();
+
+            const carrierStyleMap: Record<string, { color: string }> = {
+              grid_electricity: { color: '#174B3A' },
+              generator_electricity: { color: '#8DA032' },
+              diesel: { color: '#D9A441' },
+              petrol: { color: '#C96C55' },
+              lpg: { color: '#347C65' },
             };
 
             filteredRecords.forEach((rec) => {
+              const stageLabel = OPERATIONAL_STAGE_LABELS[rec.operationalStage];
+              const existingStage = costByStage.get(rec.operationalStage);
+              costByStage.set(rec.operationalStage, {
+                id: rec.operationalStage,
+                label: stageLabel,
+                cost: (existingStage?.cost ?? 0) + (rec.costNgn ?? 0),
+                count: (existingStage?.count ?? 0) + 1,
+              });
+
               if (!rec.costNgn || rec.costNgn <= 0) return;
               const label =
                 rec.carrier === 'other' && rec.carrierCustomLabel
                   ? rec.carrierCustomLabel
                   : ENERGY_CARRIER_META[rec.carrier].label;
               const existing = costByCarrier.get(rec.carrier);
-              const style = carrierStyleMap[rec.carrier] ?? {
-                color: '#65736C',
-                grad: 'linear-gradient(90deg, #4A5851 0%, #7C8B84 100%)',
-              };
+              const style = carrierStyleMap[rec.carrier] ?? { color: '#65736C' };
               costByCarrier.set(rec.carrier, {
+                id: rec.carrier,
                 label,
                 cost: (existing?.cost ?? 0) + rec.costNgn,
                 count: (existing?.count ?? 0) + 1,
@@ -329,45 +339,76 @@ export function EnergyPage() {
               });
             });
 
-            const rows = Array.from(costByCarrier.values()).sort((a, b) => b.cost - a.cost);
-            const totalCost = rows.reduce((s, r) => s + r.cost, 0);
-            if (rows.length === 0 || totalCost <= 0) return null;
+            const carrierRows = Array.from(costByCarrier.values()).sort((a, b) => b.cost - a.cost);
+            const totalCost = carrierRows.reduce((s, r) => s + r.cost, 0);
+            const stageRows = Array.from(costByStage.values()).sort((a, b) => b.cost - a.cost || b.count - a.count);
+
+            if (carrierRows.length === 0 && stageRows.length === 0) return null;
 
             return (
-              <VisualisationCard
-                title="Energy spend by source"
-                description="Compares NGN spend across electricity and fuel records without mixing physical kWh, litres, or kg units."
-                unitLabel="NGN spend"
-                periodLabel={`${filteredRecords.length} ${filteredRecords.length === 1 ? 'record' : 'records'}`}
-                legend={rows.map((r) => ({ label: r.label, colorHex: r.color }))}
-              >
-                <div className="space-y-3">
-                  {rows.map((row) => {
-                    const sharePct = Math.round((row.cost / totalCost) * 100);
-                    return (
-                      <div key={row.label} className="space-y-1.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-[#202B27]">
-                            {row.label}{' '}
-                            <span className="font-normal text-[#4A5851]">
-                              ({row.count} {row.count === 1 ? 'entry' : 'entries'})
-                            </span>
-                          </span>
-                          <span className="font-[family-name:var(--font-mono)] font-semibold text-[#174B3A] tabular-nums">
-                            {formatNgnAmount(row.cost)} · {sharePct}%
-                          </span>
-                        </div>
-                        <div className="h-3 w-full overflow-hidden rounded-full bg-[#E9EFE8]">
-                          <div
-                            className="h-full rounded-full transition-[width] duration-300"
-                            style={{ width: `${sharePct}%`, background: row.grad }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                {carrierRows.length > 0 && totalCost > 0 ? (
+                  <div className="lg:col-span-7">
+                    <VisualisationCard
+                      title="Energy spend by source"
+                      description="Compares NGN spend across electricity and fuel records without mixing physical kWh, litres, or kg units. Click a carrier to filter."
+                      unitLabel="NGN spend"
+                      periodLabel={`${filteredRecords.length} ${filteredRecords.length === 1 ? 'record' : 'records'}`}
+                      legend={carrierRows.map((r) => ({ label: r.label, colorHex: r.color }))}
+                      className="h-full"
+                    >
+                      <ComparisonBarChart
+                        ariaLabel="Energy spend by source"
+                        selectedId={carrierFilter === 'all' ? null : carrierFilter}
+                        onSelect={(id) =>
+                          setCarrierFilter((prev) => (prev === id ? 'all' : id))
+                        }
+                        items={carrierRows.map((row) => {
+                          const sharePct = Math.round((row.cost / totalCost) * 100);
+                          return {
+                            id: row.id,
+                            label: row.label,
+                            sublabel: `${row.count} ${row.count === 1 ? 'entry' : 'entries'}`,
+                            value: row.cost,
+                            displayValue: `${formatNgnAmount(row.cost)} (${sharePct}%)`,
+                            color: row.color,
+                          };
+                        })}
+                      />
+                    </VisualisationCard>
+                  </div>
+                ) : null}
+
+                <div className={carrierRows.length > 0 && totalCost > 0 ? 'lg:col-span-5' : 'lg:col-span-12'}>
+                  <VisualisationCard
+                    title="Spend & logs by operational stage"
+                    description="Click any plant stage below to isolate its electricity and fuel records."
+                    unitLabel="NGN & log count"
+                    periodLabel={`${stageRows.length} stages`}
+                    legend={[{ label: 'Logged NGN cost', colorHex: '#347C65' }]}
+                    className="h-full"
+                  >
+                    <ComparisonBarChart
+                      ariaLabel="Energy spend by operational stage"
+                      selectedId={stageFilter === 'all' ? null : stageFilter}
+                      onSelect={(id) =>
+                        setStageFilter((prev) => (prev === id ? 'all' : id))
+                      }
+                      items={stageRows.map((stage) => ({
+                        id: stage.id,
+                        label: stage.label,
+                        sublabel: `${stage.count} ${stage.count === 1 ? 'log' : 'logs'}`,
+                        value: stage.cost > 0 ? stage.cost : stage.count,
+                        displayValue:
+                          stage.cost > 0
+                            ? formatNgnAmount(stage.cost)
+                            : `${stage.count} ${stage.count === 1 ? 'log' : 'logs'}`,
+                        color: '#347C65',
+                      }))}
+                    />
+                  </VisualisationCard>
                 </div>
-              </VisualisationCard>
+              </div>
             );
           })()}
 

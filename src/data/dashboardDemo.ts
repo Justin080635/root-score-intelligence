@@ -336,6 +336,16 @@ export function buildIllustrativeDemoPayload(
     : null;
   const liveActivity = snapshot ? deriveLiveActivityEntries(snapshot) : null;
 
+  const hasLiveRecords = Boolean(
+    snapshot &&
+      snapshot.mode === 'clean' &&
+      snapshot.productionRecords.length +
+        snapshot.inventoryItems.length +
+        snapshot.spoilageRecords.length +
+        snapshot.energyRecords.length >
+        0,
+  );
+
   return {
     mode: 'illustrative_demo',
     periodId: period.id,
@@ -343,7 +353,7 @@ export function buildIllustrativeDemoPayload(
     periodRangeLabel: period.rangeLabel,
     lastUpdatedDisplay:
       'Illustrative snapshot · 28 Nov 2026, 16:30 WAT (Synthetic demo)',
-    hasLiveOperationalRecords: Boolean(snapshot),
+    hasLiveOperationalRecords: hasLiveRecords,
     readiness: liveReadiness
       ? {
           ...liveReadiness,

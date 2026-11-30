@@ -226,3 +226,16 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@media print {
+  aside,
+  header,
+  nav {
+    display: none !important;
+  }
+
+  body,
+  .rs-app-canvas {
+    background: #ffffff !important;
+  }
+}
