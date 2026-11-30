@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Building2, Factory, Globe, Mail, MapPin, Phone, Plus, Trash2, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   BUSINESS_CATEGORY_OPTIONS,
@@ -11,7 +11,8 @@ import type {
   BusinessProfileFieldErrors,
 } from '../../types/businessProfile';
 import { normalizeWebsiteDisplayUrl } from '../../utils/businessProfileUtils';
-import { Card, CardContent, CardHeader } from '../ui/Card';
+import { Button } from '../ui/Button';
+import { Card, CardContent } from '../ui/Card';
 import {
   FormField,
   SelectInput,
@@ -50,14 +51,14 @@ function DetailField({
   const isMissing = trimmed.length === 0;
 
   return (
-    <div className={fullWidth ? 'sm:col-span-2' : undefined}>
-      <dt className="text-xs font-semibold tracking-wide text-[#65736C]">
+    <div className={fullWidth ? 'min-w-0 sm:col-span-2' : 'min-w-0 flex-1'}>
+      <dt className="text-xs font-semibold text-[#4A5851]">
         {label}
       </dt>
       <dd
-        className={`mt-1 text-sm leading-relaxed ${
-          isMissing ? 'text-[#65736C] italic' : 'text-[#202B27]'
-        } ${mono && !isMissing ? 'font-[family-name:var(--font-mono)] tabular-nums' : ''}`}
+        className={`mt-1 text-sm leading-relaxed break-words ${
+          isMissing ? 'text-[#65736C] italic' : 'font-medium text-[#202B27]'
+        } ${mono && !isMissing ? 'font-[family-name:var(--font-mono)] text-[13px] tabular-nums break-all' : ''}`}
       >
         {isMissing ? (
           'Not provided'
@@ -66,7 +67,7 @@ function DetailField({
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-[#174B3A] underline decoration-[#347C65]/50 underline-offset-2 hover:text-[#347C65]"
+            className="break-all font-medium text-[#174B3A] underline decoration-[#347C65]/50 underline-offset-2 hover:text-[#347C65]"
           >
             {trimmed}
           </a>
@@ -74,6 +75,34 @@ function DetailField({
           trimmed
         )}
       </dd>
+    </div>
+  );
+}
+
+interface SectionHeaderProps {
+  icon: typeof Building2;
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+}
+
+function SectionHeader({ icon: Icon, title, description, action }: SectionHeaderProps) {
+  return (
+    <div className="flex flex-col gap-3 border-b border-[#DDE3DD]/85 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C5D5CA] bg-[#E9EFE8]/85 text-[#174B3A]">
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div>
+          <h2 className="text-[17px] font-semibold tracking-tight text-[#174B3A]">
+            {title}
+          </h2>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-[#4A5851]">
+            {description}
+          </p>
+        </div>
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
 }
@@ -121,21 +150,22 @@ export function ProfileDetailSections({
 
   const editButton = (focusId: string) =>
     !isEditing ? (
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="sm"
         onClick={() => onStartEdit(focusId)}
-        className="rounded-lg border border-[#DDE3DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] whitespace-nowrap"
       >
         Edit section
-      </button>
+      </Button>
     ) : null;
 
   return (
     <div className="space-y-6">
-      {/* C. Business Information */}
-      <Card as="section" className="scroll-mt-24">
+      {/* 1. Business Information */}
+      <Card as="section" tone="default" radius="feature" className="scroll-mt-24 overflow-hidden">
         <div id="section-business-info">
-          <CardHeader
+          <SectionHeader
+            icon={Building2}
             title="Business Information"
             description="Core legal, trading, and classification details used to identify your organisation."
             action={editButton('profile-business-name')}
@@ -247,17 +277,11 @@ export function ProfileDetailSections({
                 </FormField>
               </div>
             ) : (
-              <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <DetailField label="Business Name" value={profile.businessName} />
                 <DetailField label="Trading Name" value={profile.tradingName} />
-                <DetailField
-                  label="Industry / Sector"
-                  value={profile.sectorLabel}
-                />
-                <DetailField
-                  label="Business Category"
-                  value={profile.businessType}
-                />
+                <DetailField label="Industry / Sector" value={profile.sectorLabel} />
+                <DetailField label="Business Category" value={profile.businessType} />
                 <DetailField
                   label="Year Established"
                   value={profile.yearEstablished}
@@ -278,34 +302,40 @@ export function ProfileDetailSections({
         </div>
       </Card>
 
-      {/* D. Location & Contact Information */}
-      <Card as="section" className="scroll-mt-24">
-        <div id="section-location-contact">
-          <CardHeader
-            title="Location & Contact Information"
-            description="Primary operating address and general organisation contact channels."
+      {/* 2. Separate Location & Contact Information */}
+      <div
+        id="section-location-contact"
+        className="grid grid-cols-1 gap-6 scroll-mt-24 md:grid-cols-2"
+      >
+        <Card as="section" tone="warm" radius="feature" className="overflow-hidden">
+          <SectionHeader
+            icon={MapPin}
+            title="Operating Location"
+            description="Registered plant country, region, and street address."
             action={editButton('profile-country')}
           />
           <CardContent>
             {isEditing ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FormField id="profile-country" label="Country">
-                  <TextInput
-                    id="profile-country"
-                    value={draft.country}
-                    onChange={(e) => onChangeField('country', e.target.value)}
-                    placeholder="e.g. Nigeria"
-                  />
-                </FormField>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField id="profile-country" label="Country">
+                    <TextInput
+                      id="profile-country"
+                      value={draft.country}
+                      onChange={(e) => onChangeField('country', e.target.value)}
+                      placeholder="e.g. Nigeria"
+                    />
+                  </FormField>
 
-                <FormField id="profile-state" label="State / Region">
-                  <TextInput
-                    id="profile-state"
-                    value={draft.state}
-                    onChange={(e) => onChangeField('state', e.target.value)}
-                    placeholder="e.g. Ogun State"
-                  />
-                </FormField>
+                  <FormField id="profile-state" label="State / Region">
+                    <TextInput
+                      id="profile-state"
+                      value={draft.state}
+                      onChange={(e) => onChangeField('state', e.target.value)}
+                      placeholder="e.g. Ogun State"
+                    />
+                  </FormField>
+                </div>
 
                 <FormField id="profile-city" label="City / Town">
                   <TextInput
@@ -316,6 +346,46 @@ export function ProfileDetailSections({
                   />
                 </FormField>
 
+                <FormField
+                  id="profile-business-address"
+                  label="Business Address"
+                  hint="Street or industrial site address of your main facility."
+                >
+                  <TextInput
+                    id="profile-business-address"
+                    value={draft.businessAddress}
+                    onChange={(e) =>
+                      onChangeField('businessAddress', e.target.value)
+                    }
+                    placeholder="Plot, street, or industrial estate address"
+                  />
+                </FormField>
+              </div>
+            ) : (
+              <dl className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+                <DetailField label="Country" value={profile.country} />
+                <DetailField label="State / Region" value={profile.state} />
+                <DetailField label="City / Town" value={profile.city} fullWidth />
+                <DetailField
+                  label="Facility Address"
+                  value={profile.businessAddress}
+                  fullWidth
+                />
+              </dl>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card as="section" tone="warm" radius="feature" className="overflow-hidden">
+          <SectionHeader
+            icon={Globe}
+            title="Contact Channels"
+            description="Official organisation phone, email, and public website."
+            action={editButton('profile-business-phone')}
+          />
+          <CardContent>
+            {isEditing ? (
+              <div className="space-y-4">
                 <FormField
                   id="profile-business-phone"
                   label="Business Phone Number"
@@ -364,60 +434,46 @@ export function ProfileDetailSections({
                     aria-invalid={Boolean(errors.website)}
                   />
                 </FormField>
-
-                <FormField
-                  id="profile-business-address"
-                  label="Business Address"
-                  hint="Street or industrial site address of your main facility."
-                  className="sm:col-span-2"
-                >
-                  <TextInput
-                    id="profile-business-address"
-                    value={draft.businessAddress}
-                    onChange={(e) =>
-                      onChangeField('businessAddress', e.target.value)
-                    }
-                    placeholder="Plot, street, or industrial estate address"
-                  />
-                </FormField>
               </div>
             ) : (
-              <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                <DetailField label="Country" value={profile.country} />
-                <DetailField label="State / Region" value={profile.state} />
-                <DetailField label="City / Town" value={profile.city} />
-                <DetailField
-                  label="Business Phone Number"
-                  value={profile.businessPhone}
-                  mono
-                />
-                <DetailField
-                  label="Business Email"
-                  value={profile.businessEmail}
-                  mono
-                />
-                <DetailField
-                  label="Business Website"
-                  value={profile.website}
-                  href={activeWebsiteHref}
-                />
-                <DetailField
-                  label="Business Address"
-                  value={profile.businessAddress}
-                  fullWidth
-                />
-              </dl>
+              <div className="space-y-4">
+                <div className="flex min-w-0 items-start gap-3 rounded-xl border border-[#DDE3DD]/85 bg-white/85 p-3">
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#347C65]" aria-hidden="true" />
+                  <DetailField
+                    label="Business Phone"
+                    value={profile.businessPhone}
+                    mono
+                  />
+                </div>
+                <div className="flex min-w-0 items-start gap-3 rounded-xl border border-[#DDE3DD]/85 bg-white/85 p-3">
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#347C65]" aria-hidden="true" />
+                  <DetailField
+                    label="Business Email"
+                    value={profile.businessEmail}
+                    mono
+                  />
+                </div>
+                <div className="flex min-w-0 items-start gap-3 rounded-xl border border-[#DDE3DD]/85 bg-white/85 p-3">
+                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#347C65]" aria-hidden="true" />
+                  <DetailField
+                    label="Website"
+                    value={profile.website}
+                    href={activeWebsiteHref}
+                  />
+                </div>
+              </div>
             )}
           </CardContent>
-        </div>
-      </Card>
+        </Card>
+      </div>
 
-      {/* E. Operational Business Profile */}
-      <Card as="section" className="scroll-mt-24">
+      {/* 3. Operational Profile */}
+      <Card as="section" tone="default" radius="feature" className="scroll-mt-24 overflow-hidden">
         <div id="section-operational">
-          <CardHeader
-            title="Operational Business Profile"
-            description="Practical background about what your business makes, where work happens, and how shifts run so resource metrics are interpreted in context."
+          <SectionHeader
+            icon={Factory}
+            title="Operational Profile"
+            description="What your facility produces, where work happens, and shift/power schedules used to interpret indicators."
             action={editButton('profile-main-activity')}
           />
           <CardContent className="space-y-5">
@@ -524,7 +580,7 @@ export function ProfileDetailSections({
                 </FormField>
               </div>
             ) : (
-              <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <DetailField
                   label="Main Business Activity"
                   value={profile.mainBusinessActivity}
@@ -558,9 +614,8 @@ export function ProfileDetailSections({
               </dl>
             )}
 
-            <p className="border-t border-[#DDE3DD] pt-3.5 text-xs leading-relaxed text-[#65736C]">
-              Day-to-day batch outputs, stock movements, and power logs are
-              managed separately in{' '}
+            <p className="border-t border-[#DDE3DD] pt-3.5 text-xs leading-relaxed text-[#4A5851]">
+              Daily batch weights, warehouse movements, and energy records live in{' '}
               <Link
                 to="/app/operations"
                 className="font-semibold text-[#174B3A] underline decoration-[#347C65]/40 underline-offset-2 hover:text-[#347C65]"
@@ -587,12 +642,13 @@ export function ProfileDetailSections({
         </div>
       </Card>
 
-      {/* F. Business Contacts */}
-      <Card as="section" className="scroll-mt-24">
+      {/* 4. Business Contacts & Authorised Representatives */}
+      <Card as="section" tone="default" radius="feature" className="scroll-mt-24 overflow-hidden">
         <div id="section-contacts">
-          <CardHeader
-            title="Business Contacts"
-            description="Organisation points of contact for operational reporting and business inquiries (separate from individual user permissions in Team & Access)."
+          <SectionHeader
+            icon={Users}
+            title="Leadership & Authorised Representatives"
+            description="Primary organisation contacts for operational reviews and business inquiries."
             action={editButton('profile-primary-contact-name')}
           />
           <CardContent className="space-y-6">
@@ -669,8 +725,7 @@ export function ProfileDetailSections({
                         Authorised Representatives
                       </h3>
                       <p className="text-xs text-[#65736C]">
-                        Additional business contacts responsible for operations
-                        or site records.
+                        Additional business contacts responsible for operations or site records.
                       </p>
                     </div>
                     <button
@@ -700,66 +755,51 @@ export function ProfileDetailSections({
                       {draft.authorisedRepresentatives.map((rep, index) => (
                         <div
                           key={rep.id}
-                          className="grid grid-cols-1 gap-3 rounded-lg border border-[#DDE3DD] bg-[#F7F6F0] p-3.5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] md:items-end"
+                          className="grid grid-cols-1 gap-3 rounded-xl border border-[#DDE3DD] bg-[#F7F6F0] p-3.5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] md:items-end"
                         >
-                          <div>
-                            <FormField
+                          <FormField id={`rep-name-${rep.id}`} label="Full Name">
+                            <TextInput
                               id={`rep-name-${rep.id}`}
-                              label="Full Name"
-                            >
-                              <TextInput
-                                id={`rep-name-${rep.id}`}
-                                value={rep.fullName}
-                                onChange={(e) =>
-                                  handleUpdateRepresentative(
-                                    index,
-                                    'fullName',
-                                    e.target.value,
-                                  )
-                                }
-                                placeholder="Representative name"
-                              />
-                            </FormField>
-                          </div>
-                          <div>
-                            <FormField
+                              value={rep.fullName}
+                              onChange={(e) =>
+                                handleUpdateRepresentative(
+                                  index,
+                                  'fullName',
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="Representative name"
+                            />
+                          </FormField>
+                          <FormField id={`rep-role-${rep.id}`} label="Business Role">
+                            <TextInput
                               id={`rep-role-${rep.id}`}
-                              label="Business Role"
-                            >
-                              <TextInput
-                                id={`rep-role-${rep.id}`}
-                                value={rep.roleTitle}
-                                onChange={(e) =>
-                                  handleUpdateRepresentative(
-                                    index,
-                                    'roleTitle',
-                                    e.target.value,
-                                  )
-                                }
-                                placeholder="e.g. Plant Supervisor"
-                              />
-                            </FormField>
-                          </div>
-                          <div>
-                            <FormField
+                              value={rep.roleTitle}
+                              onChange={(e) =>
+                                handleUpdateRepresentative(
+                                  index,
+                                  'roleTitle',
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="e.g. Plant Supervisor"
+                            />
+                          </FormField>
+                          <FormField id={`rep-email-${rep.id}`} label="Business Email">
+                            <TextInput
                               id={`rep-email-${rep.id}`}
-                              label="Business Email"
-                            >
-                              <TextInput
-                                id={`rep-email-${rep.id}`}
-                                type="email"
-                                value={rep.email}
-                                onChange={(e) =>
-                                  handleUpdateRepresentative(
-                                    index,
-                                    'email',
-                                    e.target.value,
-                                  )
-                                }
-                                placeholder="name@company.com"
-                              />
-                            </FormField>
-                          </div>
+                              type="email"
+                              value={rep.email}
+                              onChange={(e) =>
+                                handleUpdateRepresentative(
+                                  index,
+                                  'email',
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="name@company.com"
+                            />
+                          </FormField>
                           <div className="flex justify-end">
                             <button
                               type="button"
@@ -800,7 +840,7 @@ export function ProfileDetailSections({
                 </dl>
 
                 <div className="border-t border-[#DDE3DD] pt-4">
-                  <h3 className="text-xs font-semibold tracking-wide text-[#65736C]">
+                  <h3 className="text-xs font-semibold tracking-wide text-[#4A5851]">
                     Authorised Representatives
                   </h3>
                   {profile.authorisedRepresentatives.length === 0 ? (
@@ -808,60 +848,24 @@ export function ProfileDetailSections({
                       No additional authorised representatives listed.
                     </p>
                   ) : (
-                    <>
-                      {/* Mobile stacked contact list */}
-                      <ul className="mt-2.5 divide-y divide-[#DDE3DD] sm:hidden">
-                        {profile.authorisedRepresentatives.map((rep) => (
-                          <li key={rep.id} className="space-y-0.5 py-2.5 first:pt-0 last:pb-0">
-                            <p className="text-sm font-medium text-[#202B27]">
-                              {rep.fullName}
-                            </p>
-                            <p className="text-xs text-[#65736C]">
-                              {rep.roleTitle || 'Role not specified'}
-                            </p>
-                            <p className="break-all font-[family-name:var(--font-mono)] text-xs text-[#65736C]">
-                              {rep.email || 'Not provided'}
-                            </p>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* Desktop/tablet table */}
-                      <div className="mt-2.5 hidden overflow-x-auto sm:block">
-                        <table className="w-full text-left text-sm">
-                          <thead>
-                            <tr className="border-b border-[#DDE3DD] text-xs font-semibold text-[#65736C]">
-                              <th className="py-2 pr-4 font-semibold">Name</th>
-                              <th className="py-2 pr-4 font-semibold">
-                                Business Role
-                              </th>
-                              <th className="py-2 font-semibold">
-                                Business Email
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-[#DDE3DD]">
-                            {profile.authorisedRepresentatives.map((rep) => (
-                              <tr key={rep.id}>
-                                <td className="py-2.5 pr-4 font-medium text-[#202B27]">
-                                  {rep.fullName}
-                                </td>
-                                <td className="py-2.5 pr-4 text-[#202B27]">
-                                  {rep.roleTitle || (
-                                    <span className="text-[#65736C] italic">
-                                      Not specified
-                                    </span>
-                                  )}
-                                </td>
-                                <td className="py-2.5 font-[family-name:var(--font-mono)] text-xs text-[#65736C]">
-                                  {rep.email || 'Not provided'}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </>
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {profile.authorisedRepresentatives.map((rep) => (
+                        <div
+                          key={rep.id}
+                          className="rounded-xl border border-[#DDE3DD] bg-[#F7F6F0]/65 p-3.5"
+                        >
+                          <p className="text-sm font-semibold text-[#174B3A]">
+                            {rep.fullName}
+                          </p>
+                          <p className="text-xs text-[#4A5851]">
+                            {rep.roleTitle || 'Role not specified'}
+                          </p>
+                          <p className="mt-1.5 break-all font-[family-name:var(--font-mono)] text-xs text-[#202B27]">
+                            {rep.email || 'Not provided'}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
               </>

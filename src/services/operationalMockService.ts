@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import {
   DEMO_ENERGY_RECORDS,
   DEMO_INVENTORY_ITEMS,
@@ -441,19 +441,34 @@ export class MockOperationalDataService implements OperationalDataService {
   }
 }
 
-export const operationalMockService = new MockOperationalDataService('clean');
+function getInitialModeFromLocation(): OperationalWorkspaceMode {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'demo') {
+      return 'demo';
+    }
+  }
+  return 'clean';
+}
+
+export const operationalMockService = new MockOperationalDataService(
+  getInitialModeFromLocation(),
+);
+
+function subscribeToWorkspace(listener: () => void): () => void {
+  return operationalMockService.subscribe(listener);
+}
+
+function getWorkspaceSnapshot(): OperationalWorkspaceSnapshot {
+  return operationalMockService.getSnapshot();
+}
 
 export function useOperationalWorkspace(urlDemoRequested?: boolean) {
-  const [snapshot, setSnapshot] = useState<OperationalWorkspaceSnapshot>(() =>
-    operationalMockService.getSnapshot(),
+  const snapshot = useSyncExternalStore(
+    subscribeToWorkspace,
+    getWorkspaceSnapshot,
+    getWorkspaceSnapshot,
   );
-
-  useEffect(() => {
-    const unsubscribe = operationalMockService.subscribe(() => {
-      setSnapshot(operationalMockService.getSnapshot());
-    });
-    return unsubscribe;
-  }, []);
 
   useEffect(() => {
     if (urlDemoRequested && operationalMockService.getSnapshot().mode !== 'demo') {

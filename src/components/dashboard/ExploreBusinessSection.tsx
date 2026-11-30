@@ -61,7 +61,7 @@ export function ExploreBusinessSection({
   isDemoActive?: boolean;
 }) {
   return (
-    <section aria-labelledby="explore-business-heading" className="space-y-3">
+    <section aria-labelledby="explore-business-heading" className="space-y-3.5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="explore-business-heading"
@@ -69,7 +69,7 @@ export function ExploreBusinessSection({
         >
           Explore Your Business
         </h2>
-        <p className="text-xs text-[#65736C]">
+        <p className="text-xs text-[#4A5851]">
           Go deeper into any part of your operations or investment planning.
         </p>
       </div>
@@ -79,23 +79,23 @@ export function ExploreBusinessSection({
           <Link
             key={id}
             to={withWorkspaceMode(route, isDemoActive)}
-            className="group flex items-start justify-between gap-3 rounded-2xl border border-[#DDE3DD] bg-white p-4.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#347C65]/55 hover:shadow-[0_10px_28px_rgba(23,75,58,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A]"
+            className="group flex items-start justify-between gap-3 rounded-2xl border border-[#DDE3DD] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#347C65]/60 hover:shadow-[0_10px_28px_rgba(23,75,58,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A]"
           >
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E9EFE8] text-[#174B3A] transition-colors duration-200 group-hover:bg-[#174B3A] group-hover:text-white">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E9EFE8] text-[#174B3A] transition-colors duration-200 group-hover:bg-[#174B3A] group-hover:text-white">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-[#202B27] group-hover:text-[#174B3A]">
                   {label}
                 </p>
-                <p className="mt-0.5 text-xs leading-relaxed text-[#65736C]">
+                <p className="mt-1 text-xs leading-relaxed text-[#4A5851]">
                   {summary}
                 </p>
               </div>
             </div>
             <ArrowRight
-              className="mt-1 h-4 w-4 shrink-0 text-[#65736C] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#174B3A]"
+              className="mt-1 h-4 w-4 shrink-0 text-[#4A5851] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#174B3A]"
               aria-hidden="true"
             />
           </Link>

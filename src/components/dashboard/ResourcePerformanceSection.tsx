@@ -1,9 +1,15 @@
-import { ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  PackageX,
+  Recycle,
+  TrendingDown,
+  Zap,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { TERMINOLOGY_DICTIONARY } from '../../terminology/dictionary';
 import type { ResourcePerformanceMetric } from '../../types/dashboard';
 import { withWorkspaceMode } from '../../utils/navigation';
-import { Card, CardHeader } from '../ui/Card';
+import { MetricCard } from '../ui/Card';
 import { EvidenceBadge } from '../ui/EvidenceBadge';
 import { InfoTooltip } from '../ui/InfoTooltip';
 import { StatusIndicator } from '../ui/StatusIndicator';
@@ -15,105 +21,150 @@ interface ResourcePerformanceSectionProps {
   hasLiveOperationalRecords?: boolean;
 }
 
+const METRIC_VISUAL_META: Record<
+  string,
+  {
+    icon: typeof Recycle;
+    accentColor: 'forest' | 'terracotta' | 'harvest' | 'citrus' | 'sage';
+    valueTone: 'forest' | 'terracotta' | 'harvest' | 'default';
+    demoSparkline: number[];
+    demoTrendLabel: string;
+    trendTone: 'positive' | 'caution' | 'neutral';
+  }
+> = {
+  material_recovery_rate: {
+    icon: Recycle,
+    accentColor: 'forest',
+    valueTone: 'forest',
+    demoSparkline: [71.4, 72.8, 73.1, 74.2],
+    demoTrendLabel: '+1.1 pts vs prior',
+    trendTone: 'positive',
+  },
+  loss_intensity: {
+    icon: TrendingDown,
+    accentColor: 'terracotta',
+    valueTone: 'terracotta',
+    demoSparkline: [10.2, 9.8, 9.5, 9.1],
+    demoTrendLabel: 'Needs line check',
+    trendTone: 'caution',
+  },
+  spoilage_rate: {
+    icon: PackageX,
+    accentColor: 'harvest',
+    valueTone: 'harvest',
+    demoSparkline: [3.9, 4.2, 5.1, 4.8],
+    demoTrendLabel: 'Yard hold >72h',
+    trendTone: 'caution',
+  },
+  energy_intensity: {
+    icon: Zap,
+    accentColor: 'citrus',
+    valueTone: 'forest',
+    demoSparkline: [328, 321, 319, 312],
+    demoTrendLabel: 'Diesel share high',
+    trendTone: 'neutral',
+  },
+};
+
 export function ResourcePerformanceSection({
   metrics,
   periodLabel,
   isIllustrative,
   hasLiveOperationalRecords = false,
 }: ResourcePerformanceSectionProps) {
-  return (
-    <Card radius="feature" className="overflow-hidden">
-      <CardHeader
-        title="Business Performance at a Glance"
-        description={
-          isIllustrative
-            ? `Illustrative example figures for ${periodLabel} (static preview — not computed live from demo forms). Use (?) for formulas.`
-            : hasLiveOperationalRecords
-              ? `Core measures for ${periodLabel}. Operational entries are in workspace memory; backend analytical engines are required to compute these values.`
-              : `Four core measures for ${periodLabel}. Use (?) on any card for calculation basis and units.`
-        }
-        action={
-          isIllustrative ? (
-            <StatusIndicator
-              status="pending_setup"
-              customLabel="Example figures only"
-            />
-          ) : (
-            <StatusIndicator
-              status={hasLiveOperationalRecords ? 'not_connected' : 'awaiting_data'}
-              customLabel={
-                hasLiveOperationalRecords
-                  ? 'Analysis not yet available'
-                  : 'No data recorded'
-              }
-            />
-          )
-        }
-      />
+  const visibleMetrics = metrics.slice(0, 4);
 
-      <div className="grid grid-cols-1 gap-px bg-[#DDE3DD] sm:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric) => {
+  return (
+    <section aria-labelledby="kpi-row-heading" className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <h2
+            id="kpi-row-heading"
+            className="text-[20px] font-bold tracking-tight text-[#174B3A] sm:text-[22px]"
+          >
+            How is my business doing?
+          </h2>
+          <span className="text-[13px] font-medium text-[#4A5851]">
+            · {periodLabel}
+          </span>
+        </div>
+        {isIllustrative ? (
+          <StatusIndicator
+            status="pending_setup"
+            customLabel="Illustrative example figures"
+          />
+        ) : (
+          <StatusIndicator
+            status={hasLiveOperationalRecords ? 'not_connected' : 'awaiting_data'}
+            customLabel={
+              hasLiveOperationalRecords
+                ? 'Calculated after backend run'
+                : 'Awaiting operational logs'
+            }
+          />
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {visibleMetrics.map((metric) => {
           const term = TERMINOLOGY_DICTIONARY[metric.id];
+          const visual = METRIC_VISUAL_META[metric.id] ?? {
+            icon: Recycle,
+            accentColor: 'sage' as const,
+            valueTone: 'forest' as const,
+            demoSparkline: [0, 0],
+            demoTrendLabel: 'Period check',
+            trendTone: 'neutral' as const,
+          };
+          const Icon = visual.icon;
 
           return (
-            <div
+            <MetricCard
               key={metric.id}
-              className="flex flex-col justify-between gap-4 bg-white p-5 sm:p-6 transition-colors duration-150 hover:bg-[#F7F6F0]/55"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  {/* Level 1: Clear user-facing label */}
-                  <h3 className="text-sm font-semibold text-[#202B27]">
-                    {term.userLabel}
-                  </h3>
-                  {/* Level 3: Formal definition, calculation basis, and unit */}
-                  <InfoTooltip
-                    label={`Technical detail for ${term.canonicalLabel}`}
-                    term={term}
-                    align="right"
-                  />
+              label={term.userLabel}
+              value={metric.valueDisplay}
+              unit={metric.unitDisplay}
+              context={term.shortExplanation}
+              sparklineValues={isIllustrative ? visual.demoSparkline : undefined}
+              trendLabel={
+                isIllustrative
+                  ? `${visual.demoTrendLabel} · ${metric.periodLabel}`
+                  : metric.periodLabel
+              }
+              trendTone={isIllustrative ? visual.trendTone : 'neutral'}
+              accentColor={visual.accentColor}
+              valueTone={isIllustrative ? visual.valueTone : 'default'}
+              icon={<Icon className="h-4 w-4" aria-hidden="true" />}
+              headerRight={
+                <InfoTooltip
+                  label={`Technical detail for ${term.canonicalLabel}`}
+                  term={term}
+                  align="right"
+                />
+              }
+              footer={
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    {metric.evidenceClass ? (
+                      <EvidenceBadge classification={metric.evidenceClass} />
+                    ) : (
+                      <StatusIndicator status={metric.status} />
+                    )}
+                  </div>
+                  <Link
+                    to={withWorkspaceMode(metric.exploreRoute, isIllustrative)}
+                    aria-label={`View details for ${term.userLabel}`}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#174B3A] transition-colors hover:text-[#347C65]"
+                  >
+                    <span>Explore</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
-
-                <div className="mt-3.5 flex flex-wrap items-baseline gap-2">
-                  <span className="font-[family-name:var(--font-mono)] text-[28px] leading-none font-medium tracking-tight text-[#174B3A] tabular-nums">
-                    {metric.valueDisplay}
-                  </span>
-                  <span className="font-[family-name:var(--font-mono)] text-xs text-[#65736C]">
-                    {metric.unitDisplay}
-                  </span>
-                </div>
-
-                {/* Level 2: Concise single-sentence explanation */}
-                <p className="mt-3 text-xs leading-relaxed text-[#65736C]">
-                  {term.shortExplanation}
-                </p>
-              </div>
-
-              <div className="space-y-3 border-t border-[#E9EFE8] pt-3.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {metric.evidenceClass ? (
-                    <EvidenceBadge classification={metric.evidenceClass} />
-                  ) : (
-                    <StatusIndicator status={metric.status} />
-                  )}
-                  <span className="text-[11px] text-[#65736C]">
-                    {metric.coverageNote}
-                  </span>
-                </div>
-
-                <Link
-                  to={withWorkspaceMode(metric.exploreRoute, isIllustrative)}
-                  aria-label={`View details for ${term.userLabel}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#174B3A] hover:text-[#347C65]"
-                >
-                  <span>View details</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+              }
+            />
           );
         })}
       </div>
-    </Card>
+    </section>
   );
 }

@@ -1055,7 +1055,7 @@ export function ProductionBatchWizard({
           <button
             type="button"
             onClick={currentIdx === 0 ? onClose : handleBack}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#202B27] hover:bg-[#E9EFE8]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8]"
           >
             {currentIdx > 0 ? (
               <>
@@ -1071,7 +1071,7 @@ export function ProductionBatchWizard({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#174B3A] px-4 text-xs font-semibold text-white hover:bg-[#347C65]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#174B3A] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#347C65]"
             >
               <span>Next Step</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1080,7 +1080,7 @@ export function ProductionBatchWizard({
             <button
               type="button"
               onClick={handleSaveSubmit}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#174B3A] px-4 text-xs font-semibold text-white hover:bg-[#347C65]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#174B3A] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#347C65]"
             >
               <span>
                 {editingRecord ? 'Save Demo Changes' : 'Save Demo Batch'}

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import type { OperationalInsight } from '../../types/dashboard';
 import { withWorkspaceMode } from '../../utils/navigation';
 import { Card, CardContent, CardHeader } from '../ui/Card';
+import { CardCarousel } from '../ui/CardCarousel';
 import { EmptyState } from '../ui/EmptyState';
 import { EvidenceBadge } from '../ui/EvidenceBadge';
 import { CollapsiblePanel } from '../ui/MotionPrimitives';
@@ -30,172 +31,155 @@ export function OperationalInsightsSection({
   isIllustrative,
   hasLiveOperationalRecords = false,
 }: OperationalInsightsSectionProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [checksOpen, setChecksOpen] = useState(false);
 
   return (
-    <Card>
+    <Card tone="default" radius="feature" className="flex h-full flex-col overflow-hidden">
       <CardHeader
-        title="What Your Data Is Telling You"
-        description={`Operational findings for ${periodLabel}. Expand to review supporting records and next checks.`}
+        title="What your records are showing"
+        description={`Plain-language patterns across ${periodLabel}`}
         action={
-          <div className="flex flex-wrap items-center gap-3">
-            {isIllustrative ? (
-              <StatusIndicator
-                status="pending_setup"
-                customLabel="Example findings only"
-              />
-            ) : (
-              <StatusIndicator
-                status="not_connected"
-                customLabel="Analysis not yet available"
-              />
-            )}
-            <Link
-              to={withWorkspaceMode('/app/performance', isIllustrative)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#174B3A] hover:text-[#347C65] whitespace-nowrap"
-            >
-              <span>Explore Performance</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
+          <Link
+            to={withWorkspaceMode('/app/performance', isIllustrative)}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#174B3A] hover:text-[#347C65] whitespace-nowrap"
+          >
+            <span>Performance</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         }
       />
 
-      <CardContent>
+      <CardContent className="flex-1 space-y-3">
         {insights.length === 0 ? (
           <div className="space-y-3">
             <EmptyState
-              variant="plain"
+              variant="boxed"
               icon={Lightbulb}
-              title="Analysis not yet available for this reporting period"
+              title="Analysis not yet available"
               description={
                 hasLiveOperationalRecords
-                  ? 'Local operational logs are stored in workspace memory, but automated diagnostic findings require the backend analytical engine.'
-                  : 'Actionable business findings appear here once your production, stock, and energy records are analysed by the backend engine.'
+                  ? 'Local operational logs are stored in session memory; automated diagnostic findings require the backend engine.'
+                  : 'Actionable findings appear here once production, stock, and power logs are analysed.'
               }
-              actionLabel="Review Resource Performance"
+              actionLabel="Review Performance"
               actionTo={withWorkspaceMode('/app/performance', isIllustrative)}
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DDE3DD] pt-3">
-              <button
-                type="button"
-                onClick={() => setExpanded((prev) => !prev)}
-                aria-expanded={expanded}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#174B3A] hover:text-[#347C65]"
-              >
-                <span>
-                  {expanded
-                    ? 'Hide what Root Score checks'
-                    : 'View what Root Score checks once records are submitted'}
-                </span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                    expanded ? 'rotate-180' : ''
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-            <CollapsiblePanel open={expanded}>
-              <p className="rounded-xl border border-[#DDE3DD] bg-[#F7F6F0]/60 px-4 py-3 text-xs leading-relaxed text-[#65736C]">
+            <button
+              type="button"
+              onClick={() => setChecksOpen((prev) => !prev)}
+              aria-expanded={checksOpen}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#174B3A] hover:text-[#347C65]"
+            >
+              <span>
+                {checksOpen
+                  ? 'Hide diagnostic checks'
+                  : 'What Root Score checks once data is submitted'}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                  checksOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            <CollapsiblePanel open={checksOpen}>
+              <p className="rounded-xl border border-[#DDE3DD] bg-[#F7F6F0]/75 px-3.5 py-3 text-[13px] leading-relaxed text-[#4A5851]">
                 {SUPPORTED_INSIGHT_CATEGORIES.join(' · ')}
               </p>
             </CollapsiblePanel>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="flex flex-col gap-3 rounded-xl border border-[#DDE3DD] bg-[#F7F6F0]/55 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-[#202B27]">
-                  {insights.length} example patterns found across storage spoilage, unaccounted batch weight, and backup diesel costs
-                </p>
-                <p className="text-xs text-[#65736C]">
-                  {insights.map((item) => item.category).join(' · ')}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setExpanded((prev) => !prev)}
-                aria-expanded={expanded}
-                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#DDE3DD] bg-white px-3.5 py-2 text-xs font-semibold text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] sm:self-auto"
-              >
-                <span>
-                  {expanded
-                    ? 'Hide findings'
-                    : `View findings (${insights.length})`}
-                </span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                    expanded ? 'rotate-180' : ''
-                  }`}
-                  aria-hidden="true"
+          <CardCarousel
+            items={insights}
+            getKey={(item) => item.id}
+            ariaLabel="Operational insights carousel"
+            slideClassName="basis-[90%] sm:basis-[80%] lg:basis-[78%]"
+            headerLeft={
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusIndicator
+                  status="pending_setup"
+                  customLabel={`${insights.length} example patterns`}
                 />
-              </button>
-            </div>
-
-            <CollapsiblePanel open={expanded}>
-              <div className="divide-y divide-[#DDE3DD] overflow-hidden rounded-xl border border-[#DDE3DD]">
-                {insights.map((insight) => (
-                  <article key={insight.id} className="space-y-3 bg-white p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#65736C]">
-                        <span className="font-semibold text-[#174B3A]">
-                          {insight.category}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-[family-name:var(--font-mono)] text-[11px]">
-                          Example Finding
-                        </span>
+                <span className="text-xs text-[#4A5851]">
+                  Swipe or use arrows to browse
+                </span>
+              </div>
+            }
+            renderItem={(insight, _idx, isActive) => {
+              const isOpen = expandedId === insight.id;
+              return (
+                <article
+                  className={`flex h-full flex-col justify-between rounded-2xl border p-4 sm:p-5 transition-all duration-200 ${
+                    isActive
+                      ? 'rs-surface-feature border-[#347C65]/30'
+                      : 'border-[#DDE3DD] bg-[#F7F6F0]/70 hover:bg-white'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#4A5851]">
+                          <span className="font-semibold text-[#347C65]">
+                            {insight.category}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>Example pattern</span>
+                        </div>
+                        <h3 className="text-base font-semibold leading-snug text-[#174B3A] sm:text-[17px]">
+                          {insight.title}
+                        </h3>
                       </div>
-                      <EvidenceBadge
-                        classification={insight.evidenceClass}
-                        showTooltip
-                      />
+                      <EvidenceBadge classification={insight.evidenceClass} />
                     </div>
 
-                    <h3 className="text-sm font-semibold text-[#202B27]">
-                      {insight.title}
-                    </h3>
+                    <p className="mt-2.5 text-[13px] leading-relaxed text-[#4A5851] sm:text-sm">
+                      {insight.observed}
+                    </p>
+                  </div>
 
-                    <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                      <div>
-                        <dt className="font-semibold text-[#202B27]">
-                          What happened
-                        </dt>
-                        <dd className="mt-1 leading-relaxed text-[#65736C]">
-                          {insight.observed}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="font-semibold text-[#202B27]">
-                          Records showing this
-                        </dt>
-                        <dd className="mt-1 font-[family-name:var(--font-mono)] text-[11px] leading-relaxed text-[#65736C]">
-                          {insight.recordsInvolved}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="font-semibold text-[#202B27]">
-                          Why it matters to your business
-                        </dt>
-                        <dd className="mt-1 leading-relaxed text-[#65736C]">
+                  <div className="mt-4 border-t border-[#DDE3DD]/75 pt-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedId((prev) =>
+                          prev === insight.id ? null : insight.id,
+                        )
+                      }
+                      aria-expanded={isOpen}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#174B3A] hover:text-[#347C65]"
+                    >
+                      <span>{isOpen ? 'Hide impact' : 'Impact & next check'}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <CollapsiblePanel open={isOpen}>
+                      <div className="mt-3 space-y-2 rounded-xl border border-[#DDE3DD]/80 bg-white/85 p-3.5 text-[13px]">
+                        <p className="text-[#4A5851]">
+                          <strong className="text-[#202B27]">Records checked:</strong>{' '}
+                          <span className="font-[family-name:var(--font-mono)] text-xs">
+                            {insight.recordsInvolved}
+                          </span>
+                        </p>
+                        <p className="text-[#4A5851]">
+                          <strong className="text-[#202B27]">Why it matters:</strong>{' '}
                           {insight.whyItMatters}
-                        </dd>
+                        </p>
+                        <p className="font-medium text-[#174B3A]">
+                          <strong>Suggested next step:</strong> {insight.nextInvestigation}
+                        </p>
                       </div>
-                      <div>
-                        <dt className="font-semibold text-[#202B27]">
-                          Suggested next step
-                        </dt>
-                        <dd className="mt-1 leading-relaxed text-[#174B3A]">
-                          {insight.nextInvestigation}
-                        </dd>
-                      </div>
-                    </dl>
-                  </article>
-                ))}
-              </div>
-            </CollapsiblePanel>
-          </div>
+                    </CollapsiblePanel>
+                  </div>
+                </article>
+              );
+            }}
+          />
         )}
       </CardContent>
     </Card>

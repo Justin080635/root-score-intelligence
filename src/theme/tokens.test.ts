@@ -16,7 +16,7 @@ test('ROOT_SCORE_TOKENS matches exact specified brand palette hex codes', () => 
   assert.equal(ROOT_SCORE_TOKENS.colors.neutrals.white, '#FFFFFF');
 });
 
-test('ROOT_SCORE_TOKENS defines Manrope and IBM Plex Mono font families', () => {
-  assert.equal(ROOT_SCORE_TOKENS.typography.primaryFont, 'Manrope');
+test('ROOT_SCORE_TOKENS defines Plus Jakarta Sans and IBM Plex Mono font families', () => {
+  assert.equal(ROOT_SCORE_TOKENS.typography.primaryFont, 'Plus Jakarta Sans');
   assert.equal(ROOT_SCORE_TOKENS.typography.dataFont, 'IBM Plex Mono');
 });

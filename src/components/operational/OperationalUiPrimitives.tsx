@@ -7,11 +7,12 @@ import {
   HelpCircle,
   RotateCcw,
 } from 'lucide-react';
-import { AlertBanner } from '../ui/AlertBanner';
-import { CollapsiblePanel } from '../ui/MotionPrimitives';
-import type { OperationalEvidenceStatus } from '../../types/operational';
 import type { OperationalWorkspaceMode } from '../../services/operationalContracts';
+import type { OperationalEvidenceStatus } from '../../types/operational';
 import { EVIDENCE_STATUS_META } from '../../utils/operationalValidation';
+import { AlertBanner } from '../ui/AlertBanner';
+import { Button } from '../ui/Button';
+import { CollapsiblePanel } from '../ui/MotionPrimitives';
 
 export function OperationalEvidenceBadge({
   status,
@@ -25,12 +26,12 @@ export function OperationalEvidenceBadge({
     <span className="inline-flex flex-col items-start gap-0.5">
       <span
         title={meta.hint}
-        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${meta.surfaceClass} ${meta.borderClass} ${meta.textClass}`}
+        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${meta.surfaceClass} ${meta.borderClass} ${meta.textClass}`}
       >
         {meta.label}
       </span>
       {showHint ? (
-        <span className="text-[11px] leading-snug text-[#65736C]">{meta.hint}</span>
+        <span className="text-xs leading-snug text-[#4A5851]">{meta.hint}</span>
       ) : null}
     </span>
   );
@@ -63,10 +64,10 @@ export function WorkspaceModeToolbar({
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#202B27] sm:text-sm">
             <Database className="h-4 w-4 shrink-0 text-[#174B3A]" aria-hidden="true" />
             <span className="font-semibold text-[#174B3A]">{contextLabel}</span>
-            <span className="hidden text-[#65736C] sm:inline" aria-hidden="true">
+            <span className="hidden text-[#4A5851] sm:inline" aria-hidden="true">
               ·
             </span>
-            <span className="text-xs text-[#65736C]">
+            <span className="text-xs text-[#4A5851]">
               {mode === 'demo'
                 ? 'Sample SME Demo (temporary workspace memory, synced with Overview)'
                 : 'Clean Workspace · Local entries stay in temporary session memory (not saved to backend)'}
@@ -75,11 +76,11 @@ export function WorkspaceModeToolbar({
 
           <div className="flex flex-wrap items-center gap-2">
             {moduleGuidance ? (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setGuideOpen((prev) => !prev)}
                 aria-expanded={guideOpen}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#DDE3DD] bg-white/85 px-2.5 text-xs font-medium text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-white whitespace-nowrap"
               >
                 <HelpCircle className="h-3.5 w-3.5 text-[#347C65]" aria-hidden="true" />
                 <span>Workflow guide</span>
@@ -89,11 +90,11 @@ export function WorkspaceModeToolbar({
                   }`}
                   aria-hidden="true"
                 />
-              </button>
+              </Button>
             ) : null}
 
             <div
-              className="inline-flex rounded-xl border border-[#DDE3DD] bg-white/90 p-0.5"
+              className="inline-flex rounded-xl border border-[#DDE3DD] bg-white/95 p-0.5"
               role="group"
               aria-label="Operational workspace data mode"
             >
@@ -107,7 +108,7 @@ export function WorkspaceModeToolbar({
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   mode === 'clean'
                     ? 'bg-[#174B3A] text-white'
-                    : 'text-[#65736C] hover:text-[#202B27]'
+                    : 'text-[#4A5851] hover:text-[#202B27]'
                 }`}
               >
                 Clean Workspace
@@ -122,7 +123,7 @@ export function WorkspaceModeToolbar({
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   mode === 'demo'
                     ? 'bg-[#174B3A] text-white'
-                    : 'text-[#65736C] hover:text-[#202B27]'
+                    : 'text-[#4A5851] hover:text-[#202B27]'
                 }`}
               >
                 Sample SME Demo
@@ -131,7 +132,7 @@ export function WorkspaceModeToolbar({
 
             {mode === 'demo' ? (
               confirmReset ? (
-                <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDE3DD] bg-white px-2.5 py-1 text-xs">
+                <div className="inline-flex items-center gap-2 rounded-xl border border-[#DDE3DD] bg-white px-3 py-1.5 text-xs">
                   <span className="font-medium text-[#202B27]">Reset sample data?</span>
                   <button
                     type="button"
@@ -146,20 +147,20 @@ export function WorkspaceModeToolbar({
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="text-[#65736C] hover:text-[#202B27]"
+                    className="text-[#4A5851] hover:text-[#202B27]"
                   >
                     Cancel
                   </button>
                 </div>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setConfirmReset(true)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#DDE3DD] bg-white px-2.5 text-xs font-medium text-[#202B27] transition-colors hover:border-[#347C65] hover:text-[#174B3A]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset Demo</span>
-                </button>
+                </Button>
               )
             ) : null}
           </div>
@@ -206,33 +207,33 @@ export function TablePagination({
 
   return (
     <div className="flex flex-col gap-2 border-t border-[#DDE3DD] bg-[#F7F6F0]/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <p className="font-[family-name:var(--font-mono)] text-xs text-[#65736C] tabular-nums">
+      <p className="font-[family-name:var(--font-mono)] text-xs text-[#4A5851] tabular-nums">
         Showing {startItem}–{endItem} of {totalItems} records
       </p>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
-          className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#DDE3DD] bg-white px-3 text-xs font-medium text-[#202B27] transition-colors hover:border-[#347C65] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Previous</span>
-        </button>
+        </Button>
         <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[#202B27] tabular-nums">
           Page {page} of {totalPages}
         </span>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Next page"
-          className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#DDE3DD] bg-white px-3 text-xs font-medium text-[#202B27] transition-colors hover:border-[#347C65] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <span>Next</span>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
     </div>
   );

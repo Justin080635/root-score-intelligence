@@ -21,6 +21,7 @@ import {
   buildSampleCsvTemplate,
 } from '../../utils/csvImport';
 import { AlertBanner } from '../ui/AlertBanner';
+import { Button } from '../ui/Button';
 import { FormField, SelectInput } from '../ui/FormElements';
 import { AnimatedModalShell } from '../ui/MotionPrimitives';
 
@@ -190,7 +191,7 @@ export function CsvImportModal({
             type="button"
             onClick={onClose}
             aria-label="Close CSV import dialog"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#65736C] hover:bg-[#E9EFE8] hover:text-[#174B3A]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#4A5851] hover:bg-[#E9EFE8] hover:text-[#174B3A]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -213,7 +214,7 @@ export function CsvImportModal({
                   className={
                     active
                       ? 'font-semibold text-[#174B3A]'
-                      : 'text-[#65736C]'
+                      : 'text-[#4A5851]'
                   }
                 >
                   {item.label}
@@ -271,7 +272,7 @@ export function CsvImportModal({
                 <h3 className="mt-2.5 text-sm font-semibold text-[#202B27]">
                   Choose a UTF-8 CSV file from your computer
                 </h3>
-                <p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-[#65736C]">
+                <p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-[#4A5851]">
                   Supported format: comma-separated <code className="font-[family-name:var(--font-mono)]">.csv</code> with column headings in row 1 and ISO dates (<code className="font-[family-name:var(--font-mono)]">YYYY-MM-DD</code>). You can adjust column matching on the next step.
                 </p>
 
@@ -312,7 +313,7 @@ export function CsvImportModal({
                 <p className="text-xs font-semibold text-[#202B27]">
                   Required &amp; optional fields for {DATASET_LABELS[datasetType]}
                 </p>
-                <div className="mt-2 grid grid-cols-1 gap-2 text-xs text-[#65736C] sm:grid-cols-2">
+                <div className="mt-2 grid grid-cols-1 gap-2 text-xs text-[#4A5851] sm:grid-cols-2">
                   {fields.map((f) => (
                     <div key={f.key} className="flex items-start gap-2">
                       <span className="font-[family-name:var(--font-mono)] text-[11px] font-semibold text-[#174B3A]">
@@ -334,10 +335,10 @@ export function CsvImportModal({
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DDE3DD] bg-[#F7F6F0] px-4 py-3 text-xs">
                 <div>
                   <span className="font-semibold text-[#202B27]">{preview.fileName}</span>
-                  <span className="mx-2 text-[#65736C]" aria-hidden="true">
+                  <span className="mx-2 text-[#4A5851]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="font-[family-name:var(--font-mono)] text-[#65736C] tabular-nums">
+                  <span className="font-[family-name:var(--font-mono)] text-[#4A5851] tabular-nums">
                     {preview.headers.length} columns · {preview.rawRowCount} data rows
                   </span>
                 </div>
@@ -375,7 +376,7 @@ export function CsvImportModal({
                           {preview.headers.map((h) => (
                             <td
                               key={h}
-                              className="px-3 py-2 text-[#65736C] whitespace-nowrap"
+                              className="px-3 py-2 text-[#4A5851] whitespace-nowrap"
                             >
                               {r.raw[h] || '—'}
                             </td>
@@ -392,7 +393,7 @@ export function CsvImportModal({
                 <h3 className="text-xs font-semibold tracking-wide text-[#202B27]">
                   Match your spreadsheet columns to Root Score fields
                 </h3>
-                <p className="mt-0.5 text-xs text-[#65736C]">
+                <p className="mt-0.5 text-xs text-[#4A5851]">
                   Auto-matched columns appear below. Change any dropdown if your
                   spreadsheet uses a different heading.
                 </p>
@@ -492,7 +493,7 @@ export function CsvImportModal({
                               className="h-4 w-4 accent-[#174B3A]"
                             />
                           </td>
-                          <td className="px-3 py-2.5 font-[family-name:var(--font-mono)] text-[#65736C] tabular-nums">
+                          <td className="px-3 py-2.5 font-[family-name:var(--font-mono)] text-[#4A5851] tabular-nums">
                             #{row.rowNumber}
                           </td>
                           <td className="px-3 py-2.5 font-medium text-[#202B27]">
@@ -557,21 +558,21 @@ export function CsvImportModal({
               <div className="rounded-xl border border-[#DDE3DD] bg-[#F7F6F0] p-4 text-xs text-[#202B27]">
                 <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <dt className="text-[#65736C]">Source file</dt>
+                    <dt className="text-[#4A5851]">Source file</dt>
                     <dd className="mt-0.5 font-semibold">{preview.fileName}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#65736C]">Target workspace area</dt>
+                    <dt className="text-[#4A5851]">Target workspace area</dt>
                     <dd className="mt-0.5 font-semibold">{DATASET_LABELS[datasetType]}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#65736C]">Rows selected for demo import</dt>
+                    <dt className="text-[#4A5851]">Rows selected for demo import</dt>
                     <dd className="mt-0.5 font-[family-name:var(--font-mono)] font-semibold text-[#174B3A] tabular-nums">
                       {selectedReadyCount}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#65736C]">Rows excluded or blocked by errors</dt>
+                    <dt className="text-[#4A5851]">Rows excluded or blocked by errors</dt>
                     <dd className="mt-0.5 font-[family-name:var(--font-mono)] font-semibold text-[#8F3824] tabular-nums">
                       {preview.rows.length - selectedReadyCount}
                     </dd>
@@ -590,19 +591,19 @@ export function CsvImportModal({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border border-[#DDE3DD] bg-white p-4">
-                  <p className="text-xs text-[#65736C]">Rows loaded (demo only)</p>
+                  <p className="text-xs text-[#4A5851]">Rows loaded (demo only)</p>
                   <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#174B3A] tabular-nums">
                     {summary.importedCount}
                   </p>
                 </div>
                 <div className="rounded-lg border border-[#DDE3DD] bg-white p-4">
-                  <p className="text-xs text-[#65736C]">Invalid or excluded rows skipped</p>
+                  <p className="text-xs text-[#4A5851]">Invalid or excluded rows skipped</p>
                   <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#8F3824] tabular-nums">
                     {summary.skippedCount}
                   </p>
                 </div>
                 <div className="rounded-lg border border-[#DDE3DD] bg-white p-4">
-                  <p className="text-xs text-[#65736C]">Imported with warnings</p>
+                  <p className="text-xs text-[#4A5851]">Imported with warnings</p>
                   <p className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#6E4B0A] tabular-nums">
                     {summary.warningRowsImported}
                   </p>
@@ -616,85 +617,57 @@ export function CsvImportModal({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DDE3DD] bg-[#F7F6F0]/70 px-5 py-3.5 sm:px-6">
           <div>
             {stage === 'map' ? (
-              <button
-                type="button"
-                onClick={() => setStage('select')}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#202B27] hover:bg-[#E9EFE8]"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setStage('select')}>
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Back</span>
-              </button>
+              </Button>
             ) : stage === 'validate' ? (
-              <button
-                type="button"
-                onClick={() => setStage('map')}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#202B27] hover:bg-[#E9EFE8]"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setStage('map')}>
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Edit Column Mapping</span>
-              </button>
+              </Button>
             ) : stage === 'confirm' ? (
-              <button
-                type="button"
-                onClick={() => setStage('validate')}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#202B27] hover:bg-[#E9EFE8]"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setStage('validate')}>
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Back to Validation</span>
-              </button>
+              </Button>
             ) : (
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex h-9 items-center rounded-lg border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#202B27] hover:bg-[#E9EFE8]"
-              >
+              <Button variant="secondary" size="sm" onClick={onClose}>
                 Close
-              </button>
+              </Button>
             )}
           </div>
 
           <div className="flex items-center gap-2">
             {stage === 'map' ? (
-              <button
-                type="button"
-                onClick={() => setStage('validate')}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#174B3A] px-4 text-xs font-semibold text-white hover:bg-[#347C65]"
-              >
+              <Button variant="primary" size="sm" onClick={() => setStage('validate')}>
                 <span>Validate Mapped Rows</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              </Button>
             ) : null}
 
             {stage === 'validate' ? (
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="sm"
                 disabled={selectedReadyCount === 0}
                 onClick={() => setStage('confirm')}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#174B3A] px-4 text-xs font-semibold text-white hover:bg-[#347C65] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span>Continue ({selectedReadyCount} ready)</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              </Button>
             ) : null}
 
             {stage === 'confirm' ? (
-              <button
-                type="button"
-                onClick={handleConfirmImport}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#174B3A] px-4 text-xs font-semibold text-white hover:bg-[#347C65]"
-              >
+              <Button variant="primary" size="sm" onClick={handleConfirmImport}>
                 <span>Confirm Demo Import</span>
-              </button>
+              </Button>
             ) : null}
 
             {stage === 'summary' ? (
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#174B3A] px-4 text-xs font-semibold text-white hover:bg-[#347C65]"
-              >
+              <Button variant="primary" size="sm" onClick={onClose}>
                 <span>Done</span>
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>

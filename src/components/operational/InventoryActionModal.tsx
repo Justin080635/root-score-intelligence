@@ -14,6 +14,7 @@ import {
   STORAGE_LOCATION_LABELS,
 } from '../../utils/operationalValidation';
 import { AlertBanner } from '../ui/AlertBanner';
+import { Button } from '../ui/Button';
 import { FormField, SelectInput, TextInput } from '../ui/FormElements';
 import { AnimatedModalShell } from '../ui/MotionPrimitives';
 
@@ -198,7 +199,7 @@ export function InventoryActionModal({
             type="button"
             onClick={onClose}
             aria-label="Close inventory action dialog"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#65736C] hover:bg-[#E9EFE8] hover:text-[#174B3A]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[#4A5851] hover:bg-[#E9EFE8] hover:text-[#174B3A]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -455,20 +456,17 @@ export function InventoryActionModal({
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-[#DDE3DD] bg-[#F7F6F0]/70 px-5 py-3.5 sm:px-6">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex h-9 items-center rounded-lg border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#202B27] hover:bg-[#E9EFE8]"
-          >
+          <Button variant="secondary" size="sm" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
+            variant="primary"
+            size="sm"
             disabled={actionType !== 'receipt' && items.length === 0}
-            className="inline-flex h-9 items-center rounded-xl bg-[#174B3A] px-4 text-xs font-semibold text-white hover:bg-[#347C65] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Confirm Demo Movement
-          </button>
+          </Button>
         </div>
         </form>
       ) : null}

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Pencil, RotateCcw, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { ProfileCompletenessPanel } from '../components/profile/ProfileCompletenessPanel';
 import { ProfileDetailSections } from '../components/profile/ProfileDetailSections';
 import { ProfileIdentityCard } from '../components/profile/ProfileIdentityCard';
 import { AlertBanner } from '../components/ui/AlertBanner';
-import { PageHeader } from '../components/ui/PageHeader';
+import { Button } from '../components/ui/Button';
 import { useBusinessProfile } from '../services/businessProfileService';
 import type {
   BusinessProfileData,
@@ -211,113 +211,27 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      {/* A. Page Header */}
-      <PageHeader
-        kicker="Workspace / Business Profile"
-        title="Business Profile"
-        description="Manage the business information used to contextualise your operational analysis."
-        actions={
-          isEditing ? (
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleRequestCancel}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#DDE3DD] bg-white px-4 text-xs font-semibold text-[#202B27] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] whitespace-nowrap"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-                <span>Cancel</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={!isDirty}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#174B3A] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#347C65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] disabled:cursor-not-allowed disabled:bg-[#174B3A]/45 whitespace-nowrap"
-              >
-                <Check className="h-4 w-4" aria-hidden="true" />
-                <span>Save Changes</span>
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => handleStartEdit()}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#174B3A] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#347C65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] whitespace-nowrap"
-            >
-              <Pencil className="h-4 w-4" aria-hidden="true" />
-              <span>Edit Profile</span>
-            </button>
-          )
-        }
+      <ProfileIdentityCard
+        profile={isEditing ? draft : profile}
+        completeness={completeness}
+        isEditing={isEditing}
+        isDirty={isDirty}
+        preset={preset}
+        onStartEdit={() => handleStartEdit()}
+        onSave={handleSave}
+        onCancel={handleRequestCancel}
+        onSwitchPreset={handlePresetSwitch}
+        onResetDemo={handleResetDemo}
       />
 
-      {/* Preview State & Local Session Controls */}
-      <div className="rs-surface-glass-sage flex flex-col gap-3 rounded-2xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div className="space-y-0.5">
-          <p className="text-xs font-semibold text-[#174B3A]">
-            Preview Workspace State
-          </p>
-          <p className="text-xs text-[#202B27]">
-            Switch between the Ogun Valley sample profile and a minimal blank
-            workspace to test populated vs empty fields.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <div
-            className="inline-flex rounded-xl border border-[#DDE3DD] bg-white/90 p-0.5"
-            role="group"
-            aria-label="Business profile preview dataset"
-          >
-            <button
-              type="button"
-              aria-pressed={preset === 'populated'}
-              onClick={() => handlePresetSwitch('populated')}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                preset === 'populated'
-                  ? 'bg-[#174B3A] text-white'
-                  : 'text-[#65736C] hover:text-[#202B27]'
-              }`}
-            >
-              Ogun Valley Preview
-            </button>
-            <button
-              type="button"
-              aria-pressed={preset === 'minimal'}
-              onClick={() => handlePresetSwitch('minimal')}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                preset === 'minimal'
-                  ? 'bg-[#174B3A] text-white'
-                  : 'text-[#65736C] hover:text-[#202B27]'
-              }`}
-            >
-              Empty Profile
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleResetDemo}
-            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#DDE3DD] bg-white px-2.5 text-xs font-medium text-[#202B27] transition-colors hover:border-[#347C65] hover:text-[#174B3A] whitespace-nowrap"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Feedback & Guard Banners */}
       {saveNotice ? (
         <AlertBanner
           tone="success"
           title="Profile changes applied in preview"
           action={
-            <button
-              type="button"
-              onClick={() => setSaveNotice(null)}
-              className="rounded-md border border-[#347C65]/40 bg-white px-3 py-1 text-xs font-semibold text-[#174B3A] hover:bg-[#E9EFE8]"
-            >
+            <Button variant="secondary" size="sm" onClick={() => setSaveNotice(null)}>
               Dismiss
-            </button>
+            </Button>
           }
         >
           {saveNotice}
@@ -340,20 +254,12 @@ export function ProfilePage() {
           title="Discard unsaved changes?"
           action={
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmDiscard(false)}
-                className="rounded-md border border-[#E9D3A3] bg-white px-3 py-1.5 text-xs font-semibold text-[#6E4B0A] hover:bg-[#FDF7EA] whitespace-nowrap"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setConfirmDiscard(false)}>
                 Continue Editing
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDiscard}
-                className="rounded-md bg-[#8F3824] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#C96C55] whitespace-nowrap"
-              >
+              </Button>
+              <Button variant="danger" size="sm" onClick={handleConfirmDiscard}>
                 Discard Changes
-              </button>
+              </Button>
             </div>
           }
         >
@@ -362,14 +268,6 @@ export function ProfilePage() {
         </AlertBanner>
       ) : null}
 
-      {/* B. Business Identity Summary Card */}
-      <ProfileIdentityCard
-        profile={isEditing ? draft : profile}
-        completeness={completeness}
-        isEditing={isEditing}
-      />
-
-      {/* Main Content + Right Rail */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         <div className="space-y-6 lg:col-span-8">
           <ProfileDetailSections
@@ -382,30 +280,26 @@ export function ProfilePage() {
           />
 
           {isEditing ? (
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#DDE3DD] bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-[#65736C]">
+            <div className="rs-surface-glass flex flex-col gap-3 rounded-2xl border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-[#4A5851]">
                 {isDirty
                   ? 'You have unsaved changes in this preview session.'
                   : 'Editing mode active. Update any field above and save when ready.'}
               </p>
               <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleRequestCancel}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#DDE3DD] bg-white px-4 text-xs font-semibold text-[#202B27] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] whitespace-nowrap"
-                >
+                <Button variant="secondary" size="md" onClick={handleRequestCancel}>
                   <X className="h-4 w-4" aria-hidden="true" />
                   <span>Cancel</span>
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
                   onClick={handleSave}
                   disabled={!isDirty}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#174B3A] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#347C65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] disabled:cursor-not-allowed disabled:bg-[#174B3A]/45 whitespace-nowrap"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>Save Changes</span>
-                </button>
+                </Button>
               </div>
             </div>
           ) : null}

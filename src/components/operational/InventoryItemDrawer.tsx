@@ -7,6 +7,7 @@ import {
   STORAGE_LOCATION_LABELS,
   formatOptionalQuantity,
 } from '../../utils/operationalValidation';
+import { Button } from '../ui/Button';
 import { AnimatedDrawerShell } from '../ui/MotionPrimitives';
 import { OperationalEvidenceBadge } from './OperationalUiPrimitives';
 import type { InventoryActionKind } from './InventoryActionModal';
@@ -42,12 +43,12 @@ export function InventoryItemDrawer({
         <>
           <div className="flex items-start justify-between gap-4 border-b border-[#DDE3DD] px-5 py-4 sm:px-6">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#347C65]">
+            <p className="text-xs font-semibold text-[#347C65]">
               {MATERIAL_CATEGORY_LABELS[item.category]} · {STORAGE_LOCATION_LABELS[item.location]}
             </p>
             <h2
               id="inventory-detail-title"
-              className="mt-0.5 text-base font-semibold text-[#174B3A]"
+              className="mt-0.5 text-lg font-bold tracking-tight text-[#174B3A]"
             >
               {item.materialName}
             </h2>
@@ -56,7 +57,7 @@ export function InventoryItemDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close inventory details"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#65736C] hover:bg-[#E9EFE8] hover:text-[#174B3A]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#4A5851] hover:bg-[#E9EFE8] hover:text-[#174B3A]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -65,26 +66,26 @@ export function InventoryItemDrawer({
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#DDE3DD] bg-[#F7F6F0] p-4 text-xs">
             <div>
-              <p className="text-[#65736C]">Quantity on hand</p>
+              <p className="text-[#4A5851]">Quantity on hand</p>
               <p className="mt-1 font-[family-name:var(--font-mono)] text-lg font-semibold text-[#174B3A] tabular-nums">
                 {formatOptionalQuantity(item.quantityOnHand, MASS_UNIT_LABELS[item.unit])}
               </p>
             </div>
             <div>
-              <p className="text-[#65736C]">Stock status</p>
+              <p className="text-[#4A5851]">Stock status</p>
               <p className="mt-1 font-semibold text-[#202B27]">
                 {STOCK_STATUS_LABELS[item.stockStatus]}
               </p>
             </div>
             <div>
-              <p className="text-[#65736C]">Storage area</p>
+              <p className="text-[#4A5851]">Storage area</p>
               <p className="mt-1 font-medium text-[#202B27]">
                 {STORAGE_LOCATION_LABELS[item.location]}
                 {item.locationDetail ? ` (${item.locationDetail})` : ''}
               </p>
             </div>
             <div>
-              <p className="text-[#65736C]">Latest receipt date</p>
+              <p className="text-[#4A5851]">Latest receipt date</p>
               <p className="mt-1 font-[family-name:var(--font-mono)] text-[#202B27]">
                 {item.receiptDate}
               </p>
@@ -93,7 +94,7 @@ export function InventoryItemDrawer({
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div>
-              <span className="text-[#65736C]">Supplier / reference: </span>
+              <span className="text-[#4A5851]">Supplier / reference: </span>
               <span className="font-[family-name:var(--font-mono)] text-[#202B27]">
                 {item.supplierOrReference || 'Not recorded'}
               </span>
@@ -102,56 +103,57 @@ export function InventoryItemDrawer({
           </div>
 
           {item.notes ? (
-            <p className="rounded-lg border border-[#DDE3DD] bg-white px-3.5 py-2.5 text-xs text-[#65736C]">
+            <p className="rounded-lg border border-[#DDE3DD] bg-white px-3.5 py-2.5 text-xs text-[#4A5851]">
               {item.notes}
             </p>
           ) : null}
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 onClose();
                 onStartAction('transfer', item);
               }}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3 text-xs font-semibold text-[#174B3A] hover:bg-[#E9EFE8]"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Transfer Location</span>
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 onClose();
                 onStartAction('consumption', item);
               }}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3 text-xs font-semibold text-[#174B3A] hover:bg-[#E9EFE8]"
             >
               <PackageMinus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Record Consumption</span>
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 onClose();
                 onStartAction('adjustment', item);
               }}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3 text-xs font-semibold text-[#202B27] hover:bg-[#F7F6F0]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Adjust Stock</span>
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
               onClick={() => {
                 onClose();
                 onStartSpoilage(item);
               }}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#C96C55]/45 bg-[#FBF0ED] px-3 text-xs font-semibold text-[#8F3824] hover:bg-[#F8E2DC]"
+              className="!bg-[#FBF0ED]"
             >
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Record Spoilage</span>
-            </button>
+            </Button>
           </div>
 
           <section className="border-t border-[#DDE3DD] pt-4">
@@ -159,7 +161,7 @@ export function InventoryItemDrawer({
               Movement history ({relatedMovements.length})
             </h3>
             {relatedMovements.length === 0 ? (
-              <p className="mt-2 text-xs text-[#65736C]">
+              <p className="mt-2 text-xs text-[#4A5851]">
                 No movement history recorded for this material yet.
               </p>
             ) : (
@@ -174,7 +176,7 @@ export function InventoryItemDrawer({
                         {formatOptionalQuantity(mov.quantity, MASS_UNIT_LABELS[mov.unit])}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#65736C]">
+                    <p className="mt-0.5 text-[11px] text-[#4A5851]">
                       {mov.date} · Ref: {mov.reference}
                       {mov.originLocation && mov.destinationLocation
                         ? ` · ${STORAGE_LOCATION_LABELS[mov.originLocation]} → ${STORAGE_LOCATION_LABELS[mov.destinationLocation]}`

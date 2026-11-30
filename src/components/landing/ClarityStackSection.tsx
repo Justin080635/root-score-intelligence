@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
 
 interface StackStage {
   id: string;
@@ -61,6 +61,7 @@ interface StackedCardProps {
   index: number;
   total: number;
   progress: MotionValue<number>;
+  shouldReduceMotion: boolean;
   isHighlighted: boolean;
   onSelect: () => void;
   articleRef: (el: HTMLElement | null) => void;
@@ -71,13 +72,15 @@ function StackedStoryCard({
   index,
   total,
   progress,
+  shouldReduceMotion,
   isHighlighted,
   onSelect,
   articleRef,
 }: StackedCardProps) {
   const start = index / total;
   const end = Math.min(1, (index + 1.2) / total);
-  const scale = useTransform(progress, [start, end], [1, 0.96 - (total - 1 - index) * 0.005]);
+  const scaleTransform = useTransform(progress, [start, end], [1, 0.96 - (total - 1 - index) * 0.005]);
+  const scale = shouldReduceMotion ? 1 : scaleTransform;
 
   return (
     <motion.article
@@ -94,34 +97,34 @@ function StackedStoryCard({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span
           className={`font-[family-name:var(--font-mono)] text-xs font-semibold tabular-nums ${
-            stage.isDark ? 'text-[#C6D65A]' : 'text-[#347C65]'
+            stage.isDark ? 'text-[#C6D65A]' : 'text-[#174B3A]'
           }`}
         >
           Stage {stage.number} of 0{total}
         </span>
         <span
-          className={`text-xs font-medium ${
-            stage.isDark ? 'text-[#E9EFE8]/85' : 'text-[#65736C]'
+          className={`text-[13px] font-medium ${
+            stage.isDark ? 'text-[#E9EFE8]/90' : 'text-[#4A5851]'
           }`}
         >
           {stage.subtitle}
         </span>
       </div>
 
-      <h3 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">
+      <h3 className="mt-3 text-xl font-bold tracking-tight sm:text-[24px]">
         {stage.title}
       </h3>
 
       <p
         className={`mt-3 text-sm leading-relaxed sm:text-base ${
-          stage.isDark ? 'text-[#E9EFE8]' : 'text-[#65736C]'
+          stage.isDark ? 'text-[#E9EFE8]' : 'text-[#4A5851]'
         }`}
       >
         {stage.description}
       </p>
 
       <div
-        className={`mt-5 border-t pt-4 text-xs font-medium leading-relaxed ${
+        className={`mt-5 border-t pt-4 text-[13px] font-medium leading-relaxed ${
           stage.isDark
             ? 'border-[#E9EFE8]/20 text-[#C6D65A]'
             : 'border-[#DDE3DD] text-[#174B3A]'
@@ -137,6 +140,7 @@ export function ClarityStackSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const [selectedStage, setSelectedStage] = useState(0);
+  const shouldReduceMotion = Boolean(useReducedMotion());
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -146,7 +150,7 @@ export function ClarityStackSection() {
   const handleSelectStage = (idx: number) => {
     setSelectedStage(idx);
     cardRefs.current[idx]?.scrollIntoView({
-      behavior: 'smooth',
+      behavior: shouldReduceMotion ? 'auto' : 'smooth',
       block: 'center',
     });
   };
@@ -160,19 +164,19 @@ export function ClarityStackSection() {
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Sticky Editorial Anchor + 3D Clarity Stack Visual on Desktop */}
         <div className="lg:sticky lg:top-24 lg:col-span-5">
-          <p className="text-xs font-semibold tracking-wide text-[#347C65]">
+          <p className="text-[13px] font-semibold text-[#174B3A]">
             From uncertainty to clarity
           </p>
           <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#202B27] text-balance sm:text-4xl">
             How daily operations turn into confident business decisions
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#65736C] sm:text-base">
+          <p className="mt-4 text-sm leading-relaxed text-[#4A5851] sm:text-base">
             Root Score connects four natural steps—moving from scattered
             shop-floor records to practical investment judgement without hiding
             gaps or assumptions.
           </p>
 
-          <div className="mt-6 overflow-hidden rounded-2xl border border-[#DDE3DD] bg-white">
+          <div className="mt-6 overflow-hidden rounded-[20px] border border-[#DDE3DD] bg-white shadow-xs">
             <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F6F0]">
               <img
                 src="/src/assets/images/clarity_stack_sculpture_1796031329639.jpg"
@@ -193,19 +197,19 @@ export function ClarityStackSection() {
                   type="button"
                   onClick={() => handleSelectStage(idx)}
                   aria-current={active ? 'step' : undefined}
-                  className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] ${
+                  className={`flex min-h-[44px] w-full items-center justify-between rounded-xl px-3.5 py-2 text-left text-[13px] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] ${
                     active
-                      ? 'bg-[#174B3A] font-semibold text-white'
-                      : 'text-[#65736C] hover:bg-[#E9EFE8] hover:text-[#174B3A]'
+                      ? 'bg-[#174B3A] font-semibold text-white shadow-xs'
+                      : 'text-[#4A5851] hover:bg-[#E9EFE8] hover:text-[#174B3A]'
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <span className="font-[family-name:var(--font-mono)] tabular-nums">
+                    <span className="font-[family-name:var(--font-mono)] text-xs tabular-nums">
                       {stage.number}
                     </span>
                     <span>{stage.title}</span>
                   </span>
-                  <span className="text-[11px] opacity-80">
+                  <span className="text-xs opacity-85">
                     {active ? 'Focused' : 'Inspect'}
                   </span>
                 </button>
@@ -223,6 +227,7 @@ export function ClarityStackSection() {
               index={index}
               total={STACK_STAGES.length}
               progress={scrollYProgress}
+              shouldReduceMotion={shouldReduceMotion}
               isHighlighted={selectedStage === index}
               onSelect={() => setSelectedStage(index)}
               articleRef={(el) => {

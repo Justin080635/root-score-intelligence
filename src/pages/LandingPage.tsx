@@ -1,5 +1,4 @@
 import { CapabilitiesCarouselSection } from '../components/landing/CapabilitiesCarouselSection';
-import { ClarityStackSection } from '../components/landing/ClarityStackSection';
 import { HeroSection } from '../components/landing/HeroSection';
 import { HowItWorksSection } from '../components/landing/HowItWorksSection';
 import { InvestmentDecisionsSection } from '../components/landing/InvestmentDecisionsSection';
@@ -11,14 +10,13 @@ import { TransparencySection } from '../components/landing/TransparencySection';
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#F7F6F0] text-[#202B27]">
+    <div className="rs-parchment-canvas min-h-screen text-[#202B27]">
       <PublicNavbar />
       <main>
         <HeroSection />
         <OperationalRealitySection />
-        <ClarityStackSection />
-        <HowItWorksSection />
         <CapabilitiesCarouselSection />
+        <HowItWorksSection />
         <ProductExperienceSection />
         <InvestmentDecisionsSection />
         <TransparencySection />

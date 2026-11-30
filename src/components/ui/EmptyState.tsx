@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { ArrowRight, Inbox } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Button, LinkButton } from './Button';
 
 interface EmptyStateProps {
   icon?: LucideIcon;
@@ -11,6 +11,8 @@ interface EmptyStateProps {
   actionLabel?: string;
   actionTo?: string;
   onAction?: () => void;
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
   variant?: 'boxed' | 'plain';
   className?: string;
 }
@@ -24,58 +26,65 @@ export function EmptyState({
   actionLabel,
   actionTo,
   onAction,
+  secondaryActionLabel,
+  onSecondaryAction,
   variant = 'boxed',
   className = '',
 }: EmptyStateProps) {
   const containerStyles =
     variant === 'boxed'
-      ? 'rounded-2xl border border-dashed border-[#DDE3DD] bg-[#E9EFE8]/45 p-5 sm:p-6'
+      ? 'rs-surface-glass-sage rounded-[20px] border p-5 sm:p-6'
       : 'py-1';
 
   return (
     <div
-      className={`flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center ${containerStyles} ${className}`}
+      className={`flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center ${containerStyles} ${className}`}
     >
       <div className="flex items-start gap-4">
         {visualSrc ? (
-          <img
-            src={visualSrc}
-            alt={visualAlt ?? title}
-            referrerPolicy="no-referrer"
-            className="h-14 w-14 shrink-0 rounded-xl border border-[#DDE3DD] object-cover"
-          />
+          <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-white/80 bg-[#174B3A] shadow-[0_8px_18px_rgba(23,75,58,0.14)]">
+            <img
+              src={visualSrc}
+              alt={visualAlt ?? title}
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover"
+            />
+          </div>
         ) : (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DDE3DD] bg-white text-[#174B3A] shadow-[0_1px_2px_rgba(32,43,39,0.04)]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#C5D5CA] bg-white/90 text-[#174B3A] shadow-[0_4px_12px_rgba(23,75,58,0.08)]">
             <Icon className="h-5 w-5" aria-hidden="true" />
           </div>
         )}
         <div className="max-w-xl">
-          <h3 className="text-sm font-semibold text-[#202B27]">{title}</h3>
-          <p className="mt-1 text-sm leading-relaxed text-[#65736C]">
+          <h3 className="text-sm font-semibold tracking-tight text-[#174B3A] sm:text-base">
+            {title}
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-[#4A5851]">
             {description}
           </p>
         </div>
       </div>
 
-      {actionLabel && actionTo ? (
-        <Link
-          to={actionTo}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#174B3A] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#347C65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] whitespace-nowrap"
-        >
-          <span>{actionLabel}</span>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      ) : null}
+      {(actionLabel && (actionTo || onAction)) || (secondaryActionLabel && onSecondaryAction) ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          {secondaryActionLabel && onSecondaryAction ? (
+            <Button variant="secondary" size="md" onClick={onSecondaryAction}>
+              {secondaryActionLabel}
+            </Button>
+          ) : null}
 
-      {actionLabel && !actionTo && onAction ? (
-        <button
-          type="button"
-          onClick={onAction}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#174B3A] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#347C65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] whitespace-nowrap"
-        >
-          <span>{actionLabel}</span>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
+          {actionLabel && actionTo ? (
+            <LinkButton variant="primary" size="md" to={actionTo}>
+              <span>{actionLabel}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </LinkButton>
+          ) : actionLabel && onAction ? (
+            <Button variant="primary" size="md" onClick={onAction}>
+              <span>{actionLabel}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

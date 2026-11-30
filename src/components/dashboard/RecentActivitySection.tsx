@@ -4,146 +4,142 @@ import { Link } from 'react-router-dom';
 import type { RecentActivityEntry } from '../../types/dashboard';
 import { withWorkspaceMode } from '../../utils/navigation';
 import { Card, CardContent, CardHeader } from '../ui/Card';
-import { DataTable, type DataTableColumn } from '../ui/DataTable';
 import { EvidenceBadge } from '../ui/EvidenceBadge';
 import { CollapsiblePanel } from '../ui/MotionPrimitives';
-import { StatusIndicator } from '../ui/StatusIndicator';
 
 interface RecentActivitySectionProps {
   entries: RecentActivityEntry[];
   periodLabel: string;
   isIllustrative: boolean;
+  layout?: 'vertical' | 'horizontal';
 }
-
-const ACTIVITY_COLUMNS: DataTableColumn<RecentActivityEntry>[] = [
-  {
-    key: 'timestamp',
-    header: 'When',
-    numeric: true,
-    render: (row) => row.timestamp,
-  },
-  {
-    key: 'eventType',
-    header: 'Update Type',
-    render: (row) => (
-      <span className="font-medium text-[#202B27]">{row.eventType}</span>
-    ),
-  },
-  {
-    key: 'summary',
-    header: 'What Happened',
-    render: (row) => (
-      <div className="flex flex-wrap items-center gap-2">
-        <span>{row.summary}</span>
-        {row.isIllustrative ? (
-          <span className="rounded border border-[#E9D3A3] bg-[#FDF7EA] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-medium text-[#6E4B0A]">
-            Example entry
-          </span>
-        ) : null}
-      </div>
-    ),
-  },
-  {
-    key: 'evidenceClass',
-    header: 'Source Proof',
-    render: (row) => <EvidenceBadge classification={row.evidenceClass} />,
-  },
-  {
-    key: 'statusLabel',
-    header: 'Status',
-    align: 'right',
-    render: (row) => (
-      <span className="font-[family-name:var(--font-mono)] text-xs text-[#65736C]">
-        {row.statusLabel}
-      </span>
-    ),
-  },
-];
 
 export function RecentActivitySection({
   entries,
   periodLabel,
   isIllustrative,
+  layout = 'horizontal',
 }: RecentActivitySectionProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const topEntries = entries.slice(0, 3);
+  const remainingEntries = entries.slice(3);
+
+  const gridClass =
+    layout === 'horizontal'
+      ? 'grid grid-cols-1 gap-3 md:grid-cols-3'
+      : 'space-y-2.5';
 
   return (
-    <Card>
+    <Card tone="warm" radius="feature" className="flex h-full flex-col overflow-hidden">
       <CardHeader
-        title="Recent Updates & Logbook Activity"
-        description={`Logbook updates, data checks, and upgrade reviews for ${periodLabel}.`}
+        title="Latest business updates"
+        description={`Recent activity across your workspace · ${periodLabel}`}
         action={
-          <div className="flex items-center gap-3">
-            {isIllustrative ? (
-              <StatusIndicator
-                status="pending_setup"
-                customLabel="Example activity"
-              />
-            ) : (
-              <Activity className="h-4 w-4 text-[#65736C]" aria-hidden="true" />
-            )}
-            <Link
-              to={withWorkspaceMode('/app/reports', isIllustrative)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#174B3A] hover:text-[#347C65] whitespace-nowrap"
-            >
-              <span>View Reports</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
+          <Link
+            to={withWorkspaceMode('/app/reports', isIllustrative)}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#174B3A] hover:text-[#347C65] whitespace-nowrap"
+          >
+            <span>Reports</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         }
       />
 
-      <CardContent className="space-y-4">
-        <div className="flex flex-col gap-3 rounded-xl border border-[#DDE3DD] bg-[#F7F6F0]/55 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-[#202B27]">
-              {entries.length === 0
-                ? 'No business updates recorded yet'
-                : isIllustrative
-                  ? `${entries.length} sample logbook updates across operations, storage, energy, and appraisals`
-                  : `${entries.length} workspace logbook update(s) recorded in local session memory`}
-            </p>
-            <p className="text-xs text-[#65736C]">
-              {entries.length === 0
-                ? 'Use Add Record or Upload Data above to log production batches, warehouse stock, or energy records.'
-                : `Most recent: ${entries[0].timestamp} · ${entries[0].summary}`}
-            </p>
+      <CardContent className="flex flex-1 flex-col justify-between space-y-3">
+        {entries.length === 0 ? (
+          <div className="flex flex-1 items-center gap-3 rounded-xl border border-dashed border-[#C5D5CA] bg-white/65 p-4 text-[13px] text-[#4A5851]">
+            <Activity className="h-4 w-4 shrink-0 text-[#347C65]" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-[#202B27]">No updates recorded yet</p>
+              <p className="mt-0.5 leading-relaxed">
+                Use Add Record above to log production batches, warehouse stock, or power bills.
+              </p>
+            </div>
           </div>
+        ) : (
+          <div className="space-y-3">
+            <div className={gridClass}>
+              {topEntries.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex flex-col justify-between rounded-xl border border-[#DDE3DD]/90 bg-white/95 p-4 transition-all duration-150 hover:border-[#347C65]/35 hover:shadow-xs"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#4A5851]">
+                      <span className="font-semibold text-[#174B3A]">{entry.eventType}</span>
+                      <span className="font-[family-name:var(--font-mono)] text-[11px] tabular-nums">
+                        {entry.timestamp}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[13px] leading-snug text-[#202B27]">
+                      {entry.summary}
+                    </p>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-2 pt-1">
+                    <EvidenceBadge classification={entry.evidenceClass} />
+                    <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#4A5851]">
+                      {entry.statusLabel}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
 
-          {entries.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setExpanded((prev) => !prev)}
-              aria-expanded={expanded}
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#DDE3DD] bg-white px-3.5 py-2 text-xs font-semibold text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] sm:self-auto"
-            >
-              <span>
-                {expanded
-                  ? 'Hide activity ledger'
-                  : `View activity ledger (${entries.length})`}
-              </span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  expanded ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-          ) : null}
-        </div>
+            {remainingEntries.length > 0 ? (
+              <>
+                <CollapsiblePanel open={showAll}>
+                  <div className={`${gridClass} pt-1`}>
+                    {remainingEntries.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex flex-col justify-between rounded-xl border border-[#DDE3DD]/90 bg-white/95 p-4 transition-all duration-150 hover:border-[#347C65]/35 hover:shadow-xs"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 text-xs text-[#4A5851]">
+                            <span className="font-semibold text-[#174B3A]">
+                              {entry.eventType}
+                            </span>
+                            <span className="font-[family-name:var(--font-mono)] text-[11px] tabular-nums">
+                              {entry.timestamp}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-[13px] leading-snug text-[#202B27]">
+                            {entry.summary}
+                          </p>
+                        </div>
+                        <div className="mt-2.5 flex items-center justify-between gap-2">
+                          <EvidenceBadge classification={entry.evidenceClass} />
+                          <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#4A5851]">
+                            {entry.statusLabel}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CollapsiblePanel>
 
-        <CollapsiblePanel open={expanded && entries.length > 0}>
-          <div className="overflow-hidden rounded-xl border border-[#DDE3DD]">
-            <DataTable
-              caption="Recent operational and analytical activity"
-              columns={ACTIVITY_COLUMNS}
-              rows={entries}
-              getRowKey={(row) => row.id}
-              emptyMessage="No business updates recorded yet"
-              emptyDetail="Use Add Record or Upload Data at the top of the page to log batches, storage spoilage, or power bills once data saving is connected."
-            />
+                <button
+                  type="button"
+                  onClick={() => setShowAll((prev) => !prev)}
+                  aria-expanded={showAll}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#174B3A] hover:text-[#347C65]"
+                >
+                  <span>
+                    {showAll
+                      ? 'Show fewer entries'
+                      : `View all ${entries.length} updates`}
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                      showAll ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </>
+            ) : null}
           </div>
-        </CollapsiblePanel>
+        )}
       </CardContent>
     </Card>
   );

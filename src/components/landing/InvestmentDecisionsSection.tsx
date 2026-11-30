@@ -1,10 +1,12 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { MOTION_TRANSITION_STORY, SECTION_VIEWPORT } from '../../theme/motion';
 
 export function InvestmentDecisionsSection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.section
-      initial={{ opacity: 0, y: 12 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={SECTION_VIEWPORT}
       transition={MOTION_TRANSITION_STORY}
@@ -13,20 +15,20 @@ export function InvestmentDecisionsSection() {
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="space-y-6 lg:col-span-6">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#347C65]">
+            <p className="text-[13px] font-semibold text-[#174B3A]">
               Investment &amp; financing readiness
             </p>
             <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#202B27] text-balance sm:text-4xl">
               Better-informed equipment and financing decisions
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#65736C]">
+            <p className="mt-4 text-base leading-relaxed text-[#4A5851]">
               Buying cold storage, mechanical dryers, or solar-hybrid power is
               a major commitment. Knowing where losses actually occur lets you
               test whether an upgrade pays for itself—before taking on debt.
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-[20px] border border-[#DDE3DD] bg-white">
+          <div className="overflow-hidden rounded-[22px] border border-[#DDE3DD] bg-white shadow-xs">
             <div className="aspect-[16/10] w-full overflow-hidden bg-[#E9EFE8]">
               <img
                 src="/src/assets/images/editorial_owner_operations_1796001731183.jpg"
@@ -35,7 +37,7 @@ export function InvestmentDecisionsSection() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <p className="border-t border-[#DDE3DD] px-5 py-3.5 text-xs leading-relaxed text-[#65736C]">
+            <p className="border-t border-[#DDE3DD] px-5 py-4 text-[13px] leading-relaxed text-[#4A5851]">
               Where sufficient operating records exist, compare upfront
               equipment costs against realistic annual savings and loan
               repayment schedules.
@@ -44,7 +46,7 @@ export function InvestmentDecisionsSection() {
         </div>
 
         <div className="space-y-6 lg:col-span-6">
-          <div className="relative overflow-hidden rounded-[20px] border border-[#DDE3DD] bg-[#E9EFE8]">
+          <div className="relative overflow-hidden rounded-[22px] border border-[#DDE3DD] bg-[#E9EFE8] shadow-xs">
             <div className="aspect-[4/3] w-full overflow-hidden">
               <img
                 src="/src/assets/images/solar_coldroom_model_1796031330999.jpg"
@@ -54,34 +56,43 @@ export function InvestmentDecisionsSection() {
               />
             </div>
             <div className="rs-surface-glass m-4 rounded-xl border p-4 sm:absolute sm:inset-x-4 sm:bottom-4 sm:m-0">
-              <p className="text-xs font-semibold text-[#174B3A]">
-                Example Upgrade Case · Solar-Assisted Cold Storage
+              <p className="text-[13px] font-semibold text-[#174B3A]">
+                Example upgrade case · Solar-assisted cold storage
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#202B27]">
-                Connects documented ambient storage spoilage directly against equipment CapEx, operating costs, and slower-month sensitivity.
+              <p className="mt-1 text-[13px] leading-relaxed text-[#202B27]">
+                Connects documented ambient storage spoilage directly against equipment upfront cost, running expenses, and slower-month sensitivity.
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#DDE3DD] bg-white p-6">
-            <h3 className="text-sm font-semibold text-[#202B27]">
-              What Root Score does—and does not—do for financing
+          <div className="rounded-[20px] border border-[#DDE3DD] bg-white p-6 shadow-xs">
+            <h3 className="text-base font-semibold text-[#202B27]">
+              Clear financial metrics—without hiding assumptions
             </h3>
-            <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-[#65736C]">
-              <li>
-                Helps estimate potential operating savings and payback timelines
-                from your own facility records.
-              </li>
-              <li>
-                Shows how expected project savings compare with proposed loan
-                repayments in both normal and slower trading months.
-              </li>
-              <li className="text-[#202B27]">
-                Root Score Intelligence never guarantees financial savings,
-                scores business credit, grants loans, approves loans, or
-                predicts borrower default.
-              </li>
-            </ul>
+            <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-lg bg-[#F7F6F0] px-3 py-2">
+                <span className="font-semibold text-[#174B3A]">Investment cost</span>
+                <p className="mt-0.5 text-[#4A5851]">Upfront quote &amp; running cost</p>
+              </div>
+              <div className="rounded-lg bg-[#F7F6F0] px-3 py-2">
+                <span className="font-semibold text-[#174B3A]">Estimated savings</span>
+                <p className="mt-0.5 text-[#4A5851]">Tied to logged losses &amp; fuel</p>
+              </div>
+              <div className="rounded-lg bg-[#F7F6F0] px-3 py-2">
+                <span className="font-semibold text-[#174B3A]">Payback &amp; scenarios</span>
+                <p className="mt-0.5 text-[#4A5851]">Normal vs. slower harvest tests</p>
+              </div>
+              <div className="rounded-lg bg-[#F7F6F0] px-3 py-2">
+                <span className="font-semibold text-[#174B3A]">Repayment coverage</span>
+                <p className="mt-0.5 text-[#4A5851]">Compare savings to loan terms</p>
+              </div>
+            </div>
+            <p className="mt-3.5 border-t border-[#DDE3DD] pt-3 text-xs leading-relaxed text-[#4A5851]">
+              Results always depend on the quality and completeness of your
+              available records. Root Score Intelligence never guarantees
+              financial savings, scores business credit, grants loans, or
+              predicts borrower default.
+            </p>
           </div>
         </div>
       </div>

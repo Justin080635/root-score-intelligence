@@ -1,21 +1,22 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowUpRight,
   ChevronDown,
   Factory,
   Gauge,
   Package,
   Zap,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import claritySculpture from '../assets/images/clarity_stack_sculpture_1796031329639.jpg';
 import { EnergyBalanceDiagram } from '../components/illustrations/EnergyBalanceDiagram';
 import { MaterialFlowDiagram } from '../components/illustrations/MaterialFlowDiagram';
 import { SpoilagePathwayDiagram } from '../components/illustrations/SpoilagePathwayDiagram';
 import { WorkspaceModeToolbar } from '../components/operational/OperationalUiPrimitives';
 import { AlertBanner } from '../components/ui/AlertBanner';
-import { Card, CardContent, CardHeader } from '../components/ui/Card';
+import { Button } from '../components/ui/Button';
+import { Card, CardContent, CardHeader, InteractiveCard } from '../components/ui/Card';
 import { InfoTooltip } from '../components/ui/InfoTooltip';
-import { CollapsiblePanel } from '../components/ui/MotionPrimitives';
+import { AnimatedTabPanel, CollapsiblePanel } from '../components/ui/MotionPrimitives';
 import { PageHeader } from '../components/ui/PageHeader';
 import { useBusinessProfile } from '../services/businessProfileService';
 import { dashboardService } from '../services/dashboardService';
@@ -31,6 +32,32 @@ const PILLAR_TERMINOLOGY_KEYS: Record<string, TerminologyKey> = {
   production_yield: 'production_yield',
   inventory_spoilage_rate: 'inventory_spoilage_rate',
   energy_intensity: 'energy_intensity',
+};
+
+const PILLAR_ACCENTS: Record<
+  string,
+  { bar: string; valueText: string; badge: string }
+> = {
+  production_yield: {
+    bar: 'from-[#174B3A] via-[#347C65] to-transparent',
+    valueText: 'text-[#174B3A]',
+    badge: 'bg-[#E9EFE8] text-[#174B3A]',
+  },
+  avoidable_loss_rate: {
+    bar: 'from-[#C96C55] via-[#C96C55]/50 to-transparent',
+    valueText: 'text-[#8F3824]',
+    badge: 'bg-[#FBF0ED] text-[#8F3824]',
+  },
+  inventory_spoilage_rate: {
+    bar: 'from-[#D9A441] via-[#D9A441]/50 to-transparent',
+    valueText: 'text-[#6E4B0A]',
+    badge: 'bg-[#FDF7EA] text-[#6E4B0A]',
+  },
+  energy_intensity: {
+    bar: 'from-[#C6D65A] via-[#347C65] to-transparent',
+    valueText: 'text-[#174B3A]',
+    badge: 'bg-[#E9EFE8] text-[#174B3A]',
+  },
 };
 
 export function PerformancePage() {
@@ -87,6 +114,8 @@ export function PerformancePage() {
               : 'Awaiting operational logs',
         ]}
         secondaryMeta={payload.lastUpdatedDisplay}
+        visualSrc={claritySculpture}
+        visualAlt="Architectural layered blocks representing material and energy balance"
       />
 
       <WorkspaceModeToolbar
@@ -98,85 +127,43 @@ export function PerformancePage() {
         moduleGuidance="Resource indicators below remain cleanly blank until verified operational records are processed by the backend intelligence engine. Switch to Sample SME Demo to inspect the analytical layout with illustrative figures."
       />
 
-      {/* Upstream Operational Readiness Strip (Level 1) */}
+      {/* Upstream Operational Readiness Strip */}
       <section aria-label="Upstream operational data feeds">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Link
+          <InteractiveCard
             to={`/app/operations${modeQuerySuffix}`}
-            className="group rounded-2xl border border-[#DDE3DD] bg-white p-5 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[#347C65]/60 hover:shadow-[0_10px_28px_rgba(23,75,58,0.08)]"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-[#347C65]">Production Input &amp; Output</p>
-                <p className="mt-2 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#174B3A] tabular-nums">
-                  {operationalCounts.production}{' '}
-                  <span className="text-sm font-normal text-[#65736C]">
-                    batch{operationalCounts.production === 1 ? '' : 'es'}
-                  </span>
-                </p>
-              </div>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E9EFE8] text-[#174B3A] transition-colors group-hover:bg-[#174B3A] group-hover:text-white">
-                <Factory className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </div>
-            <p className="mt-2.5 flex items-center justify-between text-xs text-[#65736C]">
-              <span>Material intake, saleable goods &amp; by-products</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#347C65]" aria-hidden="true" />
-            </p>
-          </Link>
+            tone="glass"
+            eyebrow="Production input & output"
+            title={`${operationalCounts.production} ${operationalCounts.production === 1 ? 'batch logged' : 'batches logged'}`}
+            description="Material intake, saleable goods & normal by-products"
+            icon={<Factory className="h-4.5 w-4.5" aria-hidden="true" />}
+            ctaLabel="Open Operations"
+          />
 
-          <Link
+          <InteractiveCard
             to={`/app/inventory${modeQuerySuffix}`}
-            className="group rounded-2xl border border-[#DDE3DD] bg-white p-5 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[#347C65]/60 hover:shadow-[0_10px_28px_rgba(23,75,58,0.08)]"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-[#347C65]">Inventory &amp; Spoilage</p>
-                <p className="mt-2 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#174B3A] tabular-nums">
-                  {operationalCounts.inventory}{' '}
-                  <span className="text-sm font-normal text-[#65736C]">
-                    lot{operationalCounts.inventory === 1 ? '' : 's'} · {operationalCounts.spoilage} spoilage
-                  </span>
-                </p>
-              </div>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E9EFE8] text-[#174B3A] transition-colors group-hover:bg-[#174B3A] group-hover:text-white">
-                <Package className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </div>
-            <p className="mt-2.5 flex items-center justify-between text-xs text-[#65736C]">
-              <span>Storage ageing, stock counts &amp; write-offs</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#347C65]" aria-hidden="true" />
-            </p>
-          </Link>
+            tone="glass"
+            eyebrow="Inventory & spoilage"
+            title={`${operationalCounts.inventory} ${operationalCounts.inventory === 1 ? 'lot' : 'lots'} · ${operationalCounts.spoilage} spoilage`}
+            description="Storage ageing, stock counts & warehouse write-offs"
+            icon={<Package className="h-4.5 w-4.5" aria-hidden="true" />}
+            ctaLabel="Open Inventory"
+          />
 
-          <Link
+          <InteractiveCard
             to={`/app/energy${modeQuerySuffix}`}
-            className="group rounded-2xl border border-[#DDE3DD] bg-white p-5 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[#347C65]/60 hover:shadow-[0_10px_28px_rgba(23,75,58,0.08)]"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-[#347C65]">Power &amp; Thermal Fuel</p>
-                <p className="mt-2 font-[family-name:var(--font-mono)] text-2xl font-semibold text-[#174B3A] tabular-nums">
-                  {operationalCounts.energy}{' '}
-                  <span className="text-sm font-normal text-[#65736C]">
-                    record{operationalCounts.energy === 1 ? '' : 's'}
-                  </span>
-                </p>
-              </div>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E9EFE8] text-[#174B3A] transition-colors group-hover:bg-[#174B3A] group-hover:text-white">
-                <Zap className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </div>
-            <p className="mt-2.5 flex items-center justify-between text-xs text-[#65736C]">
-              <span>Grid kWh, diesel litres &amp; dryer fuel logs</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#347C65]" aria-hidden="true" />
-            </p>
-          </Link>
+            tone="glass"
+            eyebrow="Power & thermal fuel"
+            title={`${operationalCounts.energy} ${operationalCounts.energy === 1 ? 'record logged' : 'records logged'}`}
+            description="Grid kWh, diesel litres & dryer fuel logs kept distinct"
+            icon={<Zap className="h-4.5 w-4.5" aria-hidden="true" />}
+            ctaLabel="Open Energy"
+          />
         </div>
       </section>
 
-      {/* Level 2: Four Principal Analytical Pillars */}
-      <Card radius="feature">
+      {/* Four Principal Analytical Pillars */}
+      <Card tone="default" radius="feature" className="overflow-hidden">
         <CardHeader
           title="Four Core Resource Pillars"
           description={
@@ -185,8 +172,8 @@ export function PerformancePage() {
               : 'Indicators await period completion and backend analytical engine execution.'
           }
           action={
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#65736C]">
-              <Gauge className="h-3.5 w-3.5 text-[#347C65]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-[#F7F6F0] px-3 py-1 text-xs font-semibold text-[#174B3A]">
+              <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{isIllustrative ? 'Illustrative Demo' : 'Analysis not yet available'}</span>
             </span>
           }
@@ -197,17 +184,27 @@ export function PerformancePage() {
               const termKey = PILLAR_TERMINOLOGY_KEYS[metric.id];
               const term = termKey ? TERMINOLOGY_DICTIONARY[termKey] : undefined;
               const isExpanded = expandedPillarId === metric.id;
+              const accent = PILLAR_ACCENTS[metric.id] ?? {
+                bar: 'from-[#347C65] via-[#B9CDC4] to-transparent',
+                valueText: 'text-[#174B3A]',
+                badge: 'bg-[#E9EFE8] text-[#174B3A]',
+              };
 
               return (
                 <article
                   key={metric.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#DDE3DD] bg-[#FAF9F5] p-5 transition-colors hover:border-[#347C65]/50"
+                  className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DDE3DD] bg-[#FAF9F5] p-5 transition-all hover:border-[#347C65]/50 hover:bg-white"
                 >
-                  <div>
+                  <span
+                    className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${accent.bar}`}
+                    aria-hidden="true"
+                  />
+
+                  <div className="pt-0.5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <h3 className="text-sm font-semibold text-[#174B3A]">
+                          <h3 className="text-base font-semibold text-[#174B3A]">
                             {term?.userLabel ?? metric.name}
                           </h3>
                           {term ? (
@@ -217,20 +214,30 @@ export function PerformancePage() {
                             />
                           ) : null}
                         </div>
-                        <p className="mt-0.5 text-xs text-[#65736C]">
+                        <p className="mt-0.5 text-xs text-[#4A5851]">
                           {metric.name} · {metric.periodLabel}
                         </p>
                       </div>
-                      <span className="text-xs font-medium text-[#65736C] whitespace-nowrap">
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                          isIllustrative ? accent.badge : 'bg-[#E9EFE8]/60 text-[#4A5851]'
+                        }`}
+                      >
                         {isIllustrative ? 'Sample preview' : 'Awaiting backend'}
                       </span>
                     </div>
 
                     <div className="mt-4 flex items-baseline gap-2">
-                      <span className="font-[family-name:var(--font-mono)] text-[28px] leading-none font-semibold text-[#174B3A] tabular-nums">
+                      <span
+                        className={`font-[family-name:var(--font-mono)] text-[2rem] leading-none font-semibold tabular-nums ${
+                          isIllustrative ? accent.valueText : 'text-[#202B27]'
+                        }`}
+                      >
                         {metric.valueDisplay}
                       </span>
-                      <span className="text-xs text-[#65736C]">{metric.unitDisplay}</span>
+                      <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[#4A5851]">
+                        {metric.unitDisplay}
+                      </span>
                     </div>
 
                     <p className="mt-3 text-sm leading-relaxed text-[#202B27]">
@@ -240,14 +247,15 @@ export function PerformancePage() {
 
                   <div className="mt-4 border-t border-[#DDE3DD] pt-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs text-[#65736C]">{metric.coverageNote}</span>
-                      <button
-                        type="button"
+                      <span className="text-xs text-[#4A5851]">{metric.coverageNote}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() =>
                           setExpandedPillarId(isExpanded ? null : metric.id)
                         }
                         aria-expanded={isExpanded}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#174B3A] hover:text-[#347C65]"
+                        className="text-[#174B3A]"
                       >
                         <span>{isExpanded ? 'Hide methodology' : 'How it is calculated'}</span>
                         <ChevronDown
@@ -256,7 +264,7 @@ export function PerformancePage() {
                           }`}
                           aria-hidden="true"
                         />
-                      </button>
+                      </Button>
                     </div>
 
                     <CollapsiblePanel open={isExpanded}>
@@ -265,10 +273,10 @@ export function PerformancePage() {
                           <p className="font-semibold text-[#174B3A]">
                             {term.technicalDetail.formalDefinition}
                           </p>
-                          <p className="font-[family-name:var(--font-mono)] text-[11px] text-[#202B27]">
+                          <p className="font-[family-name:var(--font-mono)] text-xs text-[#202B27]">
                             Formula: {term.technicalDetail.calculationBasis}
                           </p>
-                          <p className="text-[#65736C]">{term.technicalDetail.assumptionsNote}</p>
+                          <p className="text-[#4A5851]">{term.technicalDetail.assumptionsNote}</p>
                         </div>
                       ) : null}
                     </CollapsiblePanel>
@@ -281,13 +289,13 @@ export function PerformancePage() {
       </Card>
 
       {/* Interactive Analytical Diagram Switcher */}
-      <Card radius="feature">
+      <Card tone="glass" radius="feature" className="overflow-hidden">
         <CardHeader
           title="Operational Pathway & Balance Models"
           description="Explore how raw inputs, storage holding, and utility carriers connect before savings opportunities are appraised."
           action={
             <div
-              className="inline-flex rounded-xl border border-[#DDE3DD] bg-[#F7F6F0] p-1"
+              className="flex flex-wrap rounded-xl border border-[#174B3A]/15 bg-white/90 p-1 sm:inline-flex"
               role="tablist"
               aria-label="Analytical diagram view"
             >
@@ -306,10 +314,10 @@ export function PerformancePage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setDiagramTab(tab.id)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`min-h-[34px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                       active
-                        ? 'bg-[#174B3A] text-white'
-                        : 'text-[#65736C] hover:text-[#174B3A]'
+                        ? 'bg-[#174B3A] text-white shadow-xs'
+                        : 'text-[#4A5851] hover:text-[#174B3A]'
                     }`}
                   >
                     {tab.label}
@@ -319,23 +327,25 @@ export function PerformancePage() {
             </div>
           }
         />
-        <CardContent>
-          {diagramTab === 'material_flow' ? (
-            <MaterialFlowDiagram flow={payload.resourceFlow} />
-          ) : null}
-          {diagramTab === 'spoilage_pathway' ? (
-            <SpoilagePathwayDiagram
-              isIllustrative={isIllustrative}
-              lotCount={operationalCounts.inventory}
-              spoilageCount={operationalCounts.spoilage}
-            />
-          ) : null}
-          {diagramTab === 'energy_balance' ? (
-            <EnergyBalanceDiagram
-              isIllustrative={isIllustrative}
-              recordCount={operationalCounts.energy}
-            />
-          ) : null}
+        <CardContent className="bg-white/75">
+          <AnimatedTabPanel activeKey={diagramTab}>
+            {diagramTab === 'material_flow' ? (
+              <MaterialFlowDiagram flow={payload.resourceFlow} />
+            ) : null}
+            {diagramTab === 'spoilage_pathway' ? (
+              <SpoilagePathwayDiagram
+                isIllustrative={isIllustrative}
+                lotCount={operationalCounts.inventory}
+                spoilageCount={operationalCounts.spoilage}
+              />
+            ) : null}
+            {diagramTab === 'energy_balance' ? (
+              <EnergyBalanceDiagram
+                isIllustrative={isIllustrative}
+                recordCount={operationalCounts.energy}
+              />
+            ) : null}
+          </AnimatedTabPanel>
         </CardContent>
       </Card>
 

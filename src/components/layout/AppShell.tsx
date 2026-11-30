@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import { NAVIGATION_SECTIONS } from '../../data/navigation';
 import { useBusinessProfile } from '../../services/businessProfileService';
+import type { OperationalWorkspaceMode } from '../../services/operationalContracts';
 import { useOperationalWorkspace } from '../../services/operationalMockService';
 import { workspaceService } from '../../services/workspaceService';
 import { MOTION_TRANSITION_PAGE } from '../../theme/motion';
@@ -17,8 +18,9 @@ const SIDEBAR_STORAGE_KEY = 'rootscore.sidebar.collapsed';
 
 export function AppShell() {
   const location = useLocation();
-  const urlDemo = new URLSearchParams(location.search).get('mode') === 'demo';
-  const { snapshot } = useOperationalWorkspace(urlDemo);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlDemo = searchParams.get('mode') === 'demo';
+  const { snapshot, service } = useOperationalWorkspace(urlDemo);
   const isDemoActive = urlDemo || snapshot.mode === 'demo';
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
@@ -74,8 +76,19 @@ export function AppShell() {
     });
   };
 
+  const handleChangeMode = (nextMode: OperationalWorkspaceMode) => {
+    service.setMode(nextMode);
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextMode === 'demo') {
+      nextParams.set('mode', 'demo');
+    } else {
+      nextParams.delete('mode');
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
   return (
-    <div className="flex min-h-screen bg-[#F7F6F0] text-[#202B27]">
+    <div className="rs-app-canvas flex min-h-screen text-[#202B27]">
       <Sidebar
         sections={NAVIGATION_SECTIONS}
         workspace={activeWorkspace}
@@ -94,6 +107,7 @@ export function AppShell() {
           user={foundation.user}
           onOpenMobileNav={() => setMobileNavOpen(true)}
           isDemoActive={isDemoActive}
+          onChangeMode={handleChangeMode}
         />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

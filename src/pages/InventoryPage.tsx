@@ -3,13 +3,17 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Boxes,
+  CheckCircle2,
+  Clock,
   FileSpreadsheet,
+  Maximize2,
   PackageMinus,
   PackagePlus,
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import storageBackdrop from '../assets/images/editorial_storage_warehouse_1796001731320.jpg';
 import { CsvImportModal } from '../components/operational/CsvImportModal';
 import {
   InventoryActionModal,
@@ -23,10 +27,13 @@ import {
 } from '../components/operational/OperationalUiPrimitives';
 import { SpoilageRecordModal } from '../components/operational/SpoilageRecordModal';
 import { AlertBanner } from '../components/ui/AlertBanner';
-import { Card } from '../components/ui/Card';
+import { Button } from '../components/ui/Button';
+import { Card, MetricCard } from '../components/ui/Card';
+import { VisualisationCard } from '../components/ui/ChartFrame';
 import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SelectInput, TextInput } from '../components/ui/FormElements';
+import { AnimatedTabPanel } from '../components/ui/MotionPrimitives';
 import { PageHeader } from '../components/ui/PageHeader';
 import { useOperationalWorkspace } from '../services/operationalMockService';
 import type {
@@ -48,13 +55,33 @@ type InventoryTab = 'stock' | 'movements' | 'spoilage';
 
 const STOCK_STATUS_META: Record<
   string,
-  { dotClass: string; textClass: string }
+  { textClass: string; badgeClass: string; Icon: typeof CheckCircle2 }
 > = {
-  healthy: { dotClass: 'bg-[#347C65]', textClass: 'text-[#174B3A]' },
-  low_stock: { dotClass: 'bg-[#C48C27]', textClass: 'text-[#6E4B0A]' },
-  ageing_risk: { dotClass: 'bg-[#C96C55]', textClass: 'text-[#8F3824]' },
-  quarantined: { dotClass: 'bg-[#C96C55]', textClass: 'text-[#8F3824]' },
-  empty: { dotClass: 'bg-[#65736C]', textClass: 'text-[#65736C]' },
+  healthy: {
+    textClass: 'text-[#174B3A]',
+    badgeClass: 'bg-[#E9EFE8] border-[#C5D5CA] text-[#174B3A]',
+    Icon: CheckCircle2,
+  },
+  low_stock: {
+    textClass: 'text-[#6E4B0A]',
+    badgeClass: 'bg-[#FDF7EA] border-[#E9D3A3] text-[#6E4B0A]',
+    Icon: Clock,
+  },
+  ageing_risk: {
+    textClass: 'text-[#8F3824]',
+    badgeClass: 'bg-[#FBF0ED] border-[#E9C2B8] text-[#8F3824]',
+    Icon: AlertTriangle,
+  },
+  quarantined: {
+    textClass: 'text-[#8F3824]',
+    badgeClass: 'bg-[#FBF0ED] border-[#E9C2B8] text-[#8F3824]',
+    Icon: AlertTriangle,
+  },
+  empty: {
+    textClass: 'text-[#4A5851]',
+    badgeClass: 'bg-[#F7F6F0] border-[#DDE3DD] text-[#4A5851]',
+    Icon: Boxes,
+  },
 };
 
 const PAGE_SIZE = 6;
@@ -70,10 +97,11 @@ export function InventoryPage() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [page, setPage] = useState(1);
 
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [actionType, setActionType] = useState<InventoryActionKind>(null);
   const [preselectedItem, setPreselectedItem] = useState<InventoryItem | null>(null);
   const [spoilageOpen, setSpoilageOpen] = useState(false);
-  const [inspectingItem, setInspectingItem] = useState<InventoryItem | null>(null);
+  const [drawerItem, setDrawerItem] = useState<InventoryItem | null>(null);
   const [csvOpen, setCsvOpen] = useState(false);
 
   useEffect(() => {
@@ -88,6 +116,7 @@ export function InventoryPage() {
 
   const handleModeChange = (nextMode: 'clean' | 'demo') => {
     service.setMode(nextMode);
+    setSelectedItemId(null);
     const next = new URLSearchParams(searchParams);
     if (nextMode === 'demo') {
       next.set('mode', 'demo');
@@ -140,20 +169,64 @@ export function InventoryPage() {
     });
   }, [snapshot.spoilageRecords, search, locationFilter]);
 
+  const pagedStock = filteredStock.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE,
+  );
+  const pagedMovements = filteredMovements.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE,
+  );
+  const pagedSpoilage = filteredSpoilage.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE,
+  );
+
+  // Master-detail selected stock lot
+  const selectedStockItem = useMemo(() => {
+    if (filteredStock.length === 0) return null;
+    return (
+      filteredStock.find((item) => item.id === selectedItemId) ??
+      pagedStock[0] ??
+      filteredStock[0]
+    );
+  }, [filteredStock, pagedStock, selectedItemId]);
+
+  const selectedItemMovements = useMemo(() => {
+    if (!selectedStockItem) return [];
+    return snapshot.inventoryMovements.filter(
+      (m) =>
+        m.inventoryItemId === selectedStockItem.id ||
+        m.materialName === selectedStockItem.materialName,
+    );
+  }, [snapshot.inventoryMovements, selectedStockItem]);
+
+  const selectedItemSpoilage = useMemo(() => {
+    if (!selectedStockItem) return [];
+    return snapshot.spoilageRecords.filter(
+      (s) =>
+        s.inventoryItemId === selectedStockItem.id ||
+        s.affectedMaterial === selectedStockItem.materialName,
+    );
+  }, [snapshot.spoilageRecords, selectedStockItem]);
+
   const stockColumns: DataTableColumn<InventoryItem>[] = [
     {
       key: 'material',
       header: 'Material & Category',
       render: (row) => (
-        <div className="min-w-[180px]">
+        <div className="min-w-[165px]">
           <button
             type="button"
-            onClick={() => setInspectingItem(row)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedItemId(row.id);
+            }}
             className="text-left text-xs font-semibold text-[#174B3A] hover:underline"
           >
             {row.materialName}
           </button>
-          <p className="mt-0.5 text-[11px] text-[#65736C]">
+          <p className="mt-0.5 text-xs text-[#4A5851]">
             {MATERIAL_CATEGORY_LABELS[row.category]}
           </p>
         </div>
@@ -161,14 +234,14 @@ export function InventoryPage() {
     },
     {
       key: 'location',
-      header: 'Storage Location',
+      header: 'Storage Room',
       render: (row) => (
         <div>
           <span className="text-xs font-medium text-[#202B27]">
             {STORAGE_LOCATION_LABELS[row.location]}
           </span>
           {row.locationDetail ? (
-            <p className="text-[11px] text-[#65736C]">{row.locationDetail}</p>
+            <p className="text-xs text-[#4A5851]">{row.locationDetail}</p>
           ) : null}
         </div>
       ),
@@ -185,60 +258,18 @@ export function InventoryPage() {
       ),
     },
     {
-      key: 'receiptDate',
-      header: 'Receipt / Ref',
-      render: (row) => (
-        <div className="text-xs">
-          <p className="font-[family-name:var(--font-mono)] text-[#202B27] tabular-nums">
-            {row.receiptDate}
-          </p>
-          <p className="text-[11px] text-[#65736C]">
-            {row.supplierOrReference || 'No supplier ref'}
-          </p>
-        </div>
-      ),
-    },
-    {
       key: 'status',
-      header: 'Stock & Evidence',
+      header: 'Condition',
       render: (row) => {
         const meta = STOCK_STATUS_META[row.stockStatus] ?? STOCK_STATUS_META.healthy;
+        const StatusIcon = meta.Icon;
         return (
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${meta.textClass}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} aria-hidden="true" />
-              {STOCK_STATUS_LABELS[row.stockStatus]}
-            </span>
-            <OperationalEvidenceBadge status={row.evidenceStatus} />
-          </div>
+          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${meta.textClass}`}>
+            <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{STOCK_STATUS_LABELS[row.stockStatus]}</span>
+          </span>
         );
       },
-    },
-    {
-      key: 'actions',
-      header: 'Actions',
-      align: 'right',
-      render: (row) => (
-        <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
-          <button
-            type="button"
-            onClick={() => setInspectingItem(row)}
-            className="text-xs font-semibold text-[#174B3A] hover:underline"
-          >
-            Details
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPreselectedItem(row);
-              setActionType('transfer');
-            }}
-            className="text-xs font-medium text-[#65736C] hover:text-[#202B27] hover:underline"
-          >
-            Transfer
-          </button>
-        </div>
-      ),
     },
   ];
 
@@ -265,7 +296,7 @@ export function InventoryPage() {
         <div>
           <p className="text-xs font-semibold text-[#202B27]">{row.materialName}</p>
           {row.reason ? (
-            <p className="text-[11px] text-[#65736C]">{row.reason}</p>
+            <p className="text-xs text-[#4A5851]">{row.reason}</p>
           ) : null}
         </div>
       ),
@@ -274,7 +305,7 @@ export function InventoryPage() {
       key: 'route',
       header: 'Location Flow',
       render: (row) => (
-        <span className="text-xs text-[#65736C] whitespace-nowrap">
+        <span className="text-xs text-[#4A5851] whitespace-nowrap">
           {row.originLocation && row.destinationLocation
             ? `${STORAGE_LOCATION_LABELS[row.originLocation]} → ${STORAGE_LOCATION_LABELS[row.destinationLocation]}`
             : row.destinationLocation
@@ -301,7 +332,7 @@ export function InventoryPage() {
       header: 'Reference & Evidence',
       render: (row) => (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-[family-name:var(--font-mono)] text-xs text-[#65736C]">
+          <span className="font-[family-name:var(--font-mono)] text-xs text-[#4A5851]">
             {row.reference}
           </span>
           <OperationalEvidenceBadge status={row.evidenceStatus} />
@@ -327,7 +358,7 @@ export function InventoryPage() {
           <p className="text-xs font-semibold text-[#202B27]">
             {row.affectedMaterial}
           </p>
-          <p className="text-[11px] text-[#65736C]">
+          <p className="text-xs text-[#4A5851]">
             {STORAGE_LOCATION_LABELS[row.location]}
           </p>
         </div>
@@ -340,7 +371,7 @@ export function InventoryPage() {
         const meta = LOSS_CATEGORY_META[row.lossCategory];
         return (
           <span
-            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${meta.toneClass}`}
+            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${meta.toneClass}`}
           >
             {meta.label}
           </span>
@@ -367,7 +398,7 @@ export function InventoryPage() {
             {SPOILAGE_CAUSE_LABELS[row.cause]}
           </p>
           {row.causeDetail ? (
-            <p className="text-[11px] text-[#65736C]">{row.causeDetail}</p>
+            <p className="text-xs text-[#4A5851]">{row.causeDetail}</p>
           ) : null}
         </div>
       ),
@@ -379,7 +410,7 @@ export function InventoryPage() {
         <div className="flex flex-wrap items-center gap-1.5">
           <OperationalEvidenceBadge status={row.evidenceStatus} />
           {row.evidenceReference ? (
-            <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#65736C]">
+            <span className="font-[family-name:var(--font-mono)] text-xs text-[#4A5851]">
               {row.evidenceReference}
             </span>
           ) : null}
@@ -395,67 +426,56 @@ export function InventoryPage() {
         ? filteredMovements.length
         : filteredSpoilage.length;
 
-  const pagedStock = filteredStock.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
-  );
-  const pagedMovements = filteredMovements.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
-  );
-  const pagedSpoilage = filteredSpoilage.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
-  );
-
   const hasAnyInventoryData =
     snapshot.inventoryItems.length > 0 ||
     snapshot.inventoryMovements.length > 0 ||
     snapshot.spoilageRecords.length > 0;
+
+  const atRiskStockCount = snapshot.inventoryItems.filter(
+    (i) => i.stockStatus === 'ageing_risk' || i.stockStatus === 'quarantined' || i.stockStatus === 'low_stock',
+  ).length;
 
   return (
     <div className="space-y-6">
       <PageHeader
         kicker="Workspace · Storage, Movements & Losses"
         title="Inventory & Spoilage"
-        description="Track stock across Cold room, Yard, Dry warehouse, and other locations—keeping internal transfers, consumption, adjustments, and spoilage write-offs cleanly separated."
+        description="What stock do I have, and what is being lost? Track stock lots across Cold room, Yard, and Dry warehouse—keeping normal stock transfers cleanly separate from spoilage write-offs."
         metaItems={[
-          'Module /app/inventory',
-          `${snapshot.inventoryItems.length} stock lot(s)`,
-          `${snapshot.spoilageRecords.length} spoilage log(s)`,
+          `${snapshot.inventoryItems.length} stock ${snapshot.inventoryItems.length === 1 ? 'lot' : 'lots'}`,
+          `${snapshot.inventoryMovements.length} ${snapshot.inventoryMovements.length === 1 ? 'movement' : 'movements'}`,
+          `${snapshot.spoilageRecords.length} spoilage ${snapshot.spoilageRecords.length === 1 ? 'record' : 'records'}`,
         ]}
+        visualSrc={storageBackdrop}
+        visualAlt="Dry warehouse and packaged grain sacks"
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCsvOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] whitespace-nowrap"
-            >
+            <Button variant="secondary" size="md" onClick={() => setCsvOpen(true)}>
               <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
               <span>Import CSV</span>
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="danger"
+              size="md"
               onClick={() => {
                 setPreselectedItem(null);
                 setSpoilageOpen(true);
               }}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#C96C55]/45 bg-[#FBF0ED] px-3.5 text-xs font-semibold text-[#8F3824] transition-colors hover:bg-[#F7DDD6] whitespace-nowrap"
             >
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               <span>Record Spoilage</span>
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
               onClick={() => {
                 setPreselectedItem(null);
                 setActionType('receipt');
               }}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#174B3A] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#347C65] whitespace-nowrap"
             >
               <PackagePlus className="h-4 w-4" aria-hidden="true" />
               <span>Receive Stock</span>
-            </button>
+            </Button>
           </div>
         }
       />
@@ -466,11 +486,11 @@ export function InventoryPage() {
         onResetDemo={() => service.resetDemoDataset()}
         lastDemoActionNotice={snapshot.lastDemoActionNotice}
         contextLabel="Inventory & Spoilage Ledger"
-        moduleGuidance="What belongs here: stock receipts, internal transfers between storage locations, production consumption, adjustments, and spoilage or quality write-offs. Why it matters: keeps storage spoilage separate from transfers and factory waste so cold-storage upgrades are appraised fairly. Next: changes update Overview readiness in local memory; backend valuation and spoilage rates remain pending."
+        moduleGuidance="Select any stock lot on the Current Stock tab to inspect its storage warnings, chronological movement history, and spoilage records side by side—without mixing internal transfers with losses."
       />
 
       {!hasAnyInventoryData ? (
-        <Card className="space-y-4 p-5 sm:p-6">
+        <Card tone="glass" radius="feature" className="space-y-4 p-5 sm:p-6">
           <EmptyState
             icon={Boxes}
             visualSrc="/src/assets/images/resource_balance_object_1796031329468.jpg"
@@ -482,30 +502,119 @@ export function InventoryPage() {
               setPreselectedItem(null);
               setActionType('receipt');
             }}
+            secondaryActionLabel="Load sample SME records"
+            onSecondaryAction={() => handleModeChange('demo')}
           />
           <div className="flex flex-wrap items-center gap-3 border-t border-[#DDE3DD] pt-4 text-xs">
-            <button
-              type="button"
-              onClick={() => handleModeChange('demo')}
-              className="inline-flex h-9 items-center rounded-xl border border-[#DDE3DD] bg-[#F7F6F0] px-3.5 font-semibold text-[#174B3A] hover:border-[#347C65] hover:bg-[#E9EFE8]"
-            >
-              Load sample SME records
-            </button>
-            <button
-              type="button"
-              onClick={() => setCsvOpen(true)}
-              className="inline-flex h-9 items-center rounded-xl border border-[#DDE3DD] bg-white px-3.5 font-semibold text-[#202B27] hover:bg-[#E9EFE8]"
-            >
+            <Button variant="secondary" size="sm" onClick={() => setCsvOpen(true)}>
               Import inventory from CSV
-            </button>
+            </Button>
           </div>
         </Card>
       ) : (
         <>
-          {/* Quick Movement Workflow Bar + Location Strip */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <MetricCard
+              label="Active stock lots"
+              value={String(snapshot.inventoryItems.length)}
+              valueTone="forest"
+              accentColor="forest"
+              icon={<Boxes className="h-4 w-4" aria-hidden="true" />}
+              context={`${snapshot.inventoryMovements.length} logged ledger movements`}
+            />
+            <MetricCard
+              label="Low stock or ageing watch"
+              value={String(atRiskStockCount)}
+              valueTone={atRiskStockCount > 0 ? 'harvest' : 'forest'}
+              accentColor="harvest"
+              icon={<Clock className="h-4 w-4" aria-hidden="true" />}
+              context="Lots flagged as low stock, ageing risk, or quarantined"
+            />
+            <MetricCard
+              label="Spoilage & loss incidents"
+              value={String(snapshot.spoilageRecords.length)}
+              valueTone="terracotta"
+              accentColor="terracotta"
+              icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+              context="Separated from transfers and normal processing byproducts"
+            />
+          </div>
+
+          {snapshot.inventoryItems.length > 0 ? (() => {
+            const counts = [
+              {
+                label: 'Healthy lots',
+                count: snapshot.inventoryItems.filter((i) => i.stockStatus === 'healthy').length,
+                gradient: 'linear-gradient(90deg, #174B3A 0%, #347C65 100%)',
+                dot: '#174B3A',
+              },
+              {
+                label: 'Low stock',
+                count: snapshot.inventoryItems.filter((i) => i.stockStatus === 'low_stock').length,
+                gradient: 'linear-gradient(90deg, #D9A441 0%, #E7BA61 100%)',
+                dot: '#D9A441',
+              },
+              {
+                label: 'Ageing / quarantined',
+                count: snapshot.inventoryItems.filter(
+                  (i) => i.stockStatus === 'ageing_risk' || i.stockStatus === 'quarantined',
+                ).length,
+                gradient: 'linear-gradient(90deg, #C96C55 0%, #DF8973 100%)',
+                dot: '#C96C55',
+              },
+            ].filter((c) => c.count > 0);
+
+            const total = Math.max(1, snapshot.inventoryItems.length);
+
+            return (
+              <VisualisationCard
+                title="Warehouse stock condition overview"
+                description="Live mix of healthy storage lots versus low-stock or ageing watch items across your storage rooms."
+                unitLabel="stock lots"
+                periodLabel={`${snapshot.inventoryItems.length} active`}
+                legend={[
+                  { label: 'Healthy', colorHex: '#174B3A' },
+                  { label: 'Low stock', colorHex: '#D9A441' },
+                  { label: 'Ageing / quarantined', colorHex: '#C96C55' },
+                ]}
+              >
+                <div className="space-y-3">
+                  <div className="flex h-4 w-full overflow-hidden rounded-full bg-[#E9EFE8] p-0.5">
+                    {counts.map((c) => (
+                      <div
+                        key={c.label}
+                        title={`${c.label}: ${c.count} lots`}
+                        style={{
+                          width: `${(c.count / total) * 100}%`,
+                          background: c.gradient,
+                        }}
+                        className="h-full border-r border-white/50 first:rounded-l-full last:rounded-r-full last:border-r-0"
+                      />
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-4 text-xs text-[#4A5851]">
+                    {counts.map((c) => (
+                      <span key={c.label} className="inline-flex items-center gap-1.5">
+                        <span
+                          className="h-2.5 w-2.5 rounded-xs"
+                          style={{ backgroundColor: c.dot }}
+                          aria-hidden="true"
+                        />
+                        <span>{c.label}:</span>
+                        <span className="font-[family-name:var(--font-mono)] font-semibold text-[#202B27]">
+                          {c.count} ({Math.round((c.count / total) * 100)}%)
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </VisualisationCard>
+            );
+          })() : null}
+
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div
-              className="inline-flex flex-wrap gap-1 rounded-xl border border-[#DDE3DD] bg-white p-1"
+              className="rs-surface-glass inline-flex flex-wrap gap-1 rounded-2xl border p-1.5"
               role="tablist"
               aria-label="Inventory workspace views"
             >
@@ -516,7 +625,7 @@ export function InventoryPage() {
                 },
                 {
                   id: 'movements' as const,
-                  label: `Movements Ledger (${snapshot.inventoryMovements.length})`,
+                  label: `Normal Movements (${snapshot.inventoryMovements.length})`,
                 },
                 {
                   id: 'spoilage' as const,
@@ -531,10 +640,10 @@ export function InventoryPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
                       active
-                        ? 'bg-[#174B3A] text-white'
-                        : 'text-[#65736C] hover:text-[#202B27]'
+                        ? 'bg-[#174B3A] text-white shadow-xs'
+                        : 'text-[#4A5851] hover:bg-[#E9EFE8]/60 hover:text-[#174B3A]'
                     }`}
                   >
                     {tab.label}
@@ -544,46 +653,46 @@ export function InventoryPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
-                  setPreselectedItem(null);
+                  setPreselectedItem(selectedStockItem);
                   setActionType('transfer');
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DDE3DD] bg-white px-3 text-xs font-semibold text-[#174B3A] hover:border-[#347C65] hover:bg-[#E9EFE8] whitespace-nowrap"
               >
                 <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Transfer Stock</span>
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
-                  setPreselectedItem(null);
+                  setPreselectedItem(selectedStockItem);
                   setActionType('consumption');
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DDE3DD] bg-white px-3 text-xs font-semibold text-[#202B27] hover:border-[#347C65] hover:bg-[#E9EFE8] whitespace-nowrap"
               >
                 <PackageMinus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Record Consumption</span>
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
-                  setPreselectedItem(null);
+                  setPreselectedItem(selectedStockItem);
                   setActionType('adjustment');
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DDE3DD] bg-white px-3 text-xs font-semibold text-[#202B27] hover:border-[#347C65] hover:bg-[#E9EFE8] whitespace-nowrap"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Adjust Stock</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {activeTab === 'spoilage' ? (
             <AlertBanner
               tone="info"
-              title="Material loss categories are never merged into one generic waste figure"
+              title="Normal stock movement and spoilage write-offs are never merged"
             >
               Inventory spoilage, production process loss, quality rejections,
               unavoidable by-products (such as peels and bran), and unexplained
@@ -592,127 +701,455 @@ export function InventoryPage() {
             </AlertBanner>
           ) : null}
 
-          <Card className="overflow-hidden">
-            <div className="flex flex-col gap-3 border-b border-[#DDE3DD] p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between">
-              <div className="relative flex-1 lg:max-w-sm">
-                <label htmlFor="inv-search" className="sr-only">
-                  Search inventory records
-                </label>
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#65736C]"
-                  aria-hidden="true"
-                />
-                <TextInput
-                  id="inv-search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search material, reference, or storage note..."
-                  className="pl-9"
-                />
-              </div>
+          <AnimatedTabPanel activeKey={activeTab}>
+            {activeTab === 'stock' ? (
+              /* Master-Detail Stock Lot Workspace */
+              <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+                <Card tone="default" radius="feature" className="overflow-hidden xl:col-span-7">
+                  <div className="flex flex-col gap-3 border-b border-[#DDE3DD] bg-[#E9EFE8]/35 p-4 sm:p-5">
+                    <div className="relative">
+                      <label htmlFor="inv-search" className="sr-only">
+                        Search inventory records
+                      </label>
+                      <Search
+                        className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4A5851]"
+                        aria-hidden="true"
+                      />
+                      <TextInput
+                        id="inv-search"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search material, supplier ref, or storage note..."
+                        className="pl-9"
+                      />
+                    </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="inv-loc-filter"
-                    className="mb-1 block text-[11px] font-semibold text-[#65736C]"
-                  >
-                    Storage location
-                  </label>
-                  <SelectInput
-                    id="inv-loc-filter"
-                    value={locationFilter}
-                    onChange={(e) => setLocationFilter(e.target.value)}
-                    options={[
-                      { value: 'all', label: 'All storage locations' },
-                      { value: 'cold_room', label: 'Cold room' },
-                      { value: 'yard', label: 'Yard' },
-                      { value: 'dry_warehouse', label: 'Dry warehouse' },
-                      { value: 'dispatch_bay', label: 'Dispatch bay' },
-                      { value: 'other', label: 'Other storage location' },
-                    ]}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="inv-loc-filter"
+                          className="mb-1 block text-xs font-semibold text-[#4A5851]"
+                        >
+                          Storage location
+                        </label>
+                        <SelectInput
+                          id="inv-loc-filter"
+                          value={locationFilter}
+                          onChange={(e) => setLocationFilter(e.target.value)}
+                          options={[
+                            { value: 'all', label: 'All storage locations' },
+                            { value: 'cold_room', label: 'Cold room' },
+                            { value: 'yard', label: 'Yard' },
+                            { value: 'dry_warehouse', label: 'Dry warehouse' },
+                            { value: 'dispatch_bay', label: 'Dispatch bay' },
+                            { value: 'other', label: 'Other storage location' },
+                          ]}
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="inv-cat-filter"
+                          className="mb-1 block text-xs font-semibold text-[#4A5851]"
+                        >
+                          Material category
+                        </label>
+                        <SelectInput
+                          id="inv-cat-filter"
+                          value={categoryFilter}
+                          onChange={(e) => setCategoryFilter(e.target.value)}
+                          options={[
+                            { value: 'all', label: 'All categories' },
+                            ...Object.entries(MATERIAL_CATEGORY_LABELS).map(
+                              ([value, label]) => ({ value, label }),
+                            ),
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <DataTable
+                    caption="Current inventory lots"
+                    columns={stockColumns}
+                    rows={pagedStock}
+                    getRowKey={(row) => row.id}
+                    emptyMessage="No stock items match your filters"
+                    emptyDetail="Adjust your storage location or category filter to view available materials."
+                    onRowClick={(row) => setSelectedItemId(row.id)}
+                    isRowSelected={(row) => selectedStockItem?.id === row.id}
+                    mobileCardRender={(row) => {
+                      const meta = STOCK_STATUS_META[row.stockStatus] ?? STOCK_STATUS_META.healthy;
+                      const StatusIcon = meta.Icon;
+                      const isSelected = selectedStockItem?.id === row.id;
+                      return (
+                        <div className="space-y-2.5 text-xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="text-sm font-semibold text-[#174B3A]">
+                                {row.materialName}
+                                {isSelected ? ' · Selected' : ''}
+                              </p>
+                              <p className="text-[#4A5851]">
+                                {STORAGE_LOCATION_LABELS[row.location]}
+                                {row.locationDetail ? ` · ${row.locationDetail}` : ''}
+                              </p>
+                            </div>
+                            <span className="font-[family-name:var(--font-mono)] text-sm font-semibold text-[#202B27] tabular-nums">
+                              {formatOptionalQuantity(row.quantityOnHand, MASS_UNIT_LABELS[row.unit])}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className={`inline-flex items-center gap-1 font-semibold ${meta.textClass}`}>
+                              <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{STOCK_STATUS_LABELS[row.stockStatus]}</span>
+                            </span>
+                            <OperationalEvidenceBadge status={row.evidenceStatus} />
+                          </div>
+                        </div>
+                      );
+                    }}
                   />
-                </div>
 
-                {activeTab === 'stock' ? (
+                  <TablePagination
+                    page={page}
+                    pageSize={PAGE_SIZE}
+                    totalItems={activeTotal}
+                    onPageChange={setPage}
+                  />
+                </Card>
+
+                {/* Sticky Selected Stock Lot Detail Panel */}
+                <aside
+                  aria-label="Selected stock lot inspector"
+                  className="xl:col-span-5 xl:sticky xl:top-24"
+                >
+                  {selectedStockItem ? (
+                    (() => {
+                      const stMeta =
+                        STOCK_STATUS_META[selectedStockItem.stockStatus] ??
+                        STOCK_STATUS_META.healthy;
+                      const StatusIcon = stMeta.Icon;
+
+                      return (
+                        <Card tone="selected" radius="feature" className="overflow-hidden">
+                          <div className="border-b border-[#174B3A]/12 bg-[#E9EFE8]/60 px-5 py-4">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <p className="text-xs font-semibold text-[#347C65]">
+                                  {MATERIAL_CATEGORY_LABELS[selectedStockItem.category]} ·{' '}
+                                  {STORAGE_LOCATION_LABELS[selectedStockItem.location]}
+                                </p>
+                                <h2 className="mt-0.5 text-lg font-bold tracking-tight text-[#174B3A]">
+                                  {selectedStockItem.materialName}
+                                </h2>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setDrawerItem(selectedStockItem)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#174B3A]/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#174B3A] hover:bg-[#E9EFE8]"
+                              >
+                                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Full ledger</span>
+                              </button>
+                            </div>
+
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                              <span
+                                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold ${stMeta.badgeClass}`}
+                              >
+                                <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>{STOCK_STATUS_LABELS[selectedStockItem.stockStatus]}</span>
+                              </span>
+                              <OperationalEvidenceBadge status={selectedStockItem.evidenceStatus} />
+                            </div>
+                          </div>
+
+                          <div className="space-y-4 p-5">
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <div className="rounded-xl border border-[#DDE3DD] bg-white p-3">
+                                <p className="text-[11px] font-medium text-[#4A5851]">
+                                  Quantity on hand
+                                </p>
+                                <p className="mt-1 font-[family-name:var(--font-mono)] text-lg font-semibold text-[#174B3A] tabular-nums">
+                                  {formatOptionalQuantity(
+                                    selectedStockItem.quantityOnHand,
+                                    MASS_UNIT_LABELS[selectedStockItem.unit],
+                                  )}
+                                </p>
+                              </div>
+                              <div className="rounded-xl border border-[#DDE3DD] bg-white p-3">
+                                <p className="text-[11px] font-medium text-[#4A5851]">
+                                  Receipt / lot date
+                                </p>
+                                <p className="mt-1 font-[family-name:var(--font-mono)] text-sm font-semibold text-[#202B27] tabular-nums">
+                                  {selectedStockItem.receiptDate}
+                                </p>
+                                <p className="mt-0.5 truncate text-[11px] text-[#4A5851]">
+                                  {selectedStockItem.supplierOrReference || 'No supplier ref'}
+                                </p>
+                              </div>
+                            </div>
+
+                            {selectedStockItem.stockStatus === 'ageing_risk' ||
+                            selectedStockItem.stockStatus === 'quarantined' ? (
+                              <div className="rounded-xl border border-[#E9C2B8] bg-[#FBF0ED] px-3.5 py-2.5 text-xs text-[#8F3824]">
+                                <strong>Holding / quality warning:</strong> Prioritize processing or inspect lot condition before further ambient holding losses occur.
+                              </div>
+                            ) : null}
+
+                            {selectedStockItem.notes ? (
+                              <p className="rounded-xl border border-[#DDE3DD] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#4A5851]">
+                                {selectedStockItem.notes}
+                              </p>
+                            ) : null}
+
+                            {/* Quick Lot Actions */}
+                            <div className="grid grid-cols-2 gap-2">
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => {
+                                  setPreselectedItem(selectedStockItem);
+                                  setActionType('transfer');
+                                }}
+                              >
+                                <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Transfer</span>
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => {
+                                  setPreselectedItem(selectedStockItem);
+                                  setActionType('consumption');
+                                }}
+                              >
+                                <PackageMinus className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Consume</span>
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => {
+                                  setPreselectedItem(selectedStockItem);
+                                  setActionType('adjustment');
+                                }}
+                              >
+                                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Adjust</span>
+                              </Button>
+                              <Button
+                                variant="danger"
+                                size="sm"
+                                onClick={() => {
+                                  setPreselectedItem(selectedStockItem);
+                                  setSpoilageOpen(true);
+                                }}
+                              >
+                                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Spoilage</span>
+                              </Button>
+                            </div>
+
+                            {/* Separated Movement vs Spoilage History */}
+                            <div className="space-y-3 border-t border-[#DDE3DD] pt-3.5">
+                              <div>
+                                <h3 className="text-xs font-semibold text-[#174B3A]">
+                                  Normal stock movements ({selectedItemMovements.length})
+                                </h3>
+                                {selectedItemMovements.length === 0 ? (
+                                  <p className="mt-1 text-xs text-[#4A5851]">
+                                    No normal receipts, transfers, or consumption logged for this lot.
+                                  </p>
+                                ) : (
+                                  <ul className="mt-1.5 divide-y divide-[#DDE3DD] rounded-xl border border-[#DDE3DD] bg-white">
+                                    {selectedItemMovements.slice(0, 4).map((mov) => (
+                                      <li key={mov.id} className="px-3.5 py-2 text-xs">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="font-semibold capitalize text-[#202B27]">
+                                            {mov.movementType}
+                                          </span>
+                                          <span className="font-[family-name:var(--font-mono)] font-semibold text-[#174B3A] tabular-nums">
+                                            {formatOptionalQuantity(mov.quantity, MASS_UNIT_LABELS[mov.unit])}
+                                          </span>
+                                        </div>
+                                        <p className="mt-0.5 text-[11px] text-[#4A5851]">
+                                          {mov.date} · {mov.reference}
+                                        </p>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+
+                              <div>
+                                <h3 className="text-xs font-semibold text-[#8F3824]">
+                                  Spoilage write-offs ({selectedItemSpoilage.length})
+                                </h3>
+                                {selectedItemSpoilage.length === 0 ? (
+                                  <p className="mt-1 text-xs text-[#4A5851]">
+                                    No spoilage incidents recorded against this material.
+                                  </p>
+                                ) : (
+                                  <ul className="mt-1.5 space-y-1.5">
+                                    {selectedItemSpoilage.slice(0, 3).map((sp) => (
+                                      <li
+                                        key={sp.id}
+                                        className="rounded-xl border border-[#E9C2B8] bg-[#FBF0ED]/70 px-3.5 py-2 text-xs"
+                                      >
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="font-semibold text-[#8F3824]">
+                                            {SPOILAGE_CAUSE_LABELS[sp.cause]}
+                                          </span>
+                                          <span className="font-[family-name:var(--font-mono)] font-semibold text-[#8F3824] tabular-nums">
+                                            -{formatOptionalQuantity(sp.quantitySpoiled, MASS_UNIT_LABELS[sp.unit])}
+                                          </span>
+                                        </div>
+                                        <p className="mt-0.5 text-[11px] text-[#4A5851]">
+                                          {sp.dateIdentified} · {STORAGE_LOCATION_LABELS[sp.location]}
+                                        </p>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </Card>
+                      );
+                    })()
+                  ) : (
+                    <Card tone="warm" radius="feature" className="p-6 text-center text-xs text-[#4A5851]">
+                      Select any stock lot to view its location, holding status, movement history, and spoilage records.
+                    </Card>
+                  )}
+                </aside>
+              </div>
+            ) : (
+              <Card tone="default" radius="feature" className="overflow-hidden">
+                <div className="flex flex-col gap-3 border-b border-[#DDE3DD] bg-[#E9EFE8]/35 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="relative flex-1 lg:max-w-sm">
+                    <label htmlFor="inv-search-sub" className="sr-only">
+                      Search inventory records
+                    </label>
+                    <Search
+                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4A5851]"
+                      aria-hidden="true"
+                    />
+                    <TextInput
+                      id="inv-search-sub"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search material, reference, or note..."
+                      className="pl-9"
+                    />
+                  </div>
                   <div>
                     <label
-                      htmlFor="inv-cat-filter"
-                      className="mb-1 block text-[11px] font-semibold text-[#65736C]"
+                      htmlFor="inv-loc-filter-sub"
+                      className="mb-1 block text-xs font-semibold text-[#4A5851]"
                     >
-                      Material category
+                      Storage location
                     </label>
                     <SelectInput
-                      id="inv-cat-filter"
-                      value={categoryFilter}
-                      onChange={(e) => setCategoryFilter(e.target.value)}
+                      id="inv-loc-filter-sub"
+                      value={locationFilter}
+                      onChange={(e) => setLocationFilter(e.target.value)}
                       options={[
-                        { value: 'all', label: 'All categories' },
-                        ...Object.entries(MATERIAL_CATEGORY_LABELS).map(
-                          ([value, label]) => ({ value, label }),
-                        ),
+                        { value: 'all', label: 'All storage locations' },
+                        { value: 'cold_room', label: 'Cold room' },
+                        { value: 'yard', label: 'Yard' },
+                        { value: 'dry_warehouse', label: 'Dry warehouse' },
+                        { value: 'dispatch_bay', label: 'Dispatch bay' },
+                        { value: 'other', label: 'Other storage location' },
                       ]}
                     />
                   </div>
-                ) : null}
-              </div>
-            </div>
+                </div>
 
-            {activeTab === 'stock' ? (
-              <DataTable
-                caption="Current inventory lots"
-                columns={stockColumns}
-                rows={pagedStock}
-                getRowKey={(row) => row.id}
-                emptyMessage="No stock items match your filters"
-                emptyDetail="Adjust your storage location or category filter to view available materials."
-              />
-            ) : null}
+                {activeTab === 'movements' ? (
+                  <DataTable
+                    caption="Inventory movements history"
+                    columns={movementColumns}
+                    rows={pagedMovements}
+                    getRowKey={(row) => row.id}
+                    emptyMessage="No inventory movements match your filters"
+                    emptyDetail="Every receipt, internal transfer, consumption, and adjustment is preserved chronologically."
+                    mobileCardRender={(row) => (
+                      <div className="space-y-2 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold capitalize text-[#174B3A]">
+                            {row.movementType}
+                          </span>
+                          <span className="font-[family-name:var(--font-mono)] text-[#4A5851]">
+                            {row.date}
+                          </span>
+                        </div>
+                        <p className="text-sm font-semibold text-[#202B27]">{row.materialName}</p>
+                        <div className="flex items-center justify-between gap-2 font-[family-name:var(--font-mono)]">
+                          <span className="text-[#4A5851]">{row.reference}</span>
+                          <span className="font-semibold text-[#202B27] tabular-nums">
+                            {formatOptionalQuantity(row.quantity, MASS_UNIT_LABELS[row.unit])}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  />
+                ) : (
+                  <DataTable
+                    caption="Spoilage and rejection records"
+                    columns={spoilageColumns}
+                    rows={pagedSpoilage}
+                    getRowKey={(row) => row.id}
+                    emptyMessage="No spoilage records match your filters"
+                    emptyDetail="Record storage spoilage using the Record Spoilage button above."
+                    mobileCardRender={(row) => (
+                      <div className="space-y-2 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-sm font-semibold text-[#202B27]">{row.affectedMaterial}</p>
+                            <p className="text-[#4A5851]">{STORAGE_LOCATION_LABELS[row.location]}</p>
+                          </div>
+                          <span className="font-[family-name:var(--font-mono)] font-semibold text-[#8F3824] tabular-nums">
+                            {formatOptionalQuantity(row.quantitySpoiled, MASS_UNIT_LABELS[row.unit])}
+                          </span>
+                        </div>
+                        <p className="text-[#202B27]">{SPOILAGE_CAUSE_LABELS[row.cause]}</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <OperationalEvidenceBadge status={row.evidenceStatus} />
+                          <span className="font-[family-name:var(--font-mono)] text-[#4A5851]">
+                            {row.dateIdentified}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  />
+                )}
 
-            {activeTab === 'movements' ? (
-              <DataTable
-                caption="Inventory movements history"
-                columns={movementColumns}
-                rows={pagedMovements}
-                getRowKey={(row) => row.id}
-                emptyMessage="No inventory movements match your filters"
-                emptyDetail="Every receipt, internal transfer, consumption, adjustment, and spoilage write-off is preserved chronologically."
-              />
-            ) : null}
+                <TablePagination
+                  page={page}
+                  pageSize={PAGE_SIZE}
+                  totalItems={activeTotal}
+                  onPageChange={setPage}
+                />
+              </Card>
+            )}
+          </AnimatedTabPanel>
 
-            {activeTab === 'spoilage' ? (
-              <DataTable
-                caption="Spoilage and rejection records"
-                columns={spoilageColumns}
-                rows={pagedSpoilage}
-                getRowKey={(row) => row.id}
-                emptyMessage="No spoilage records match your filters"
-                emptyDetail="Record storage spoilage using the Record Spoilage button above."
-              />
-            ) : null}
-
-            <TablePagination
-              page={page}
-              pageSize={PAGE_SIZE}
-              totalItems={activeTotal}
-              onPageChange={setPage}
-            />
-          </Card>
-
-          {/* 5 Canonical Loss Categories Guide on Spoilage Tab */}
           {activeTab === 'spoilage' ? (
-            <Card className="p-5 sm:p-6">
-              <h2 className="text-sm font-semibold text-[#202B27]">
+            <Card tone="warm" radius="feature" className="p-5 sm:p-6">
+              <h2 className="text-sm font-semibold text-[#174B3A]">
                 How Root Score separates material losses &amp; variances
               </h2>
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {Object.entries(LOSS_CATEGORY_META).map(([key, meta]) => (
                   <div
                     key={key}
-                    className="rounded-lg border border-[#DDE3DD] bg-[#F7F6F0]/60 p-3.5 text-xs"
+                    className="rounded-xl border border-[#DDE3DD] bg-white/85 p-4 text-xs"
                   >
                     <p className="font-semibold text-[#202B27]">{meta.label}</p>
-                    <p className="mt-1 leading-relaxed text-[#65736C]">
+                    <p className="mt-1 leading-relaxed text-[#4A5851]">
                       {meta.description}
                     </p>
                   </div>
@@ -746,9 +1183,9 @@ export function InventoryPage() {
       />
 
       <InventoryItemDrawer
-        item={inspectingItem}
+        item={drawerItem}
         movements={snapshot.inventoryMovements}
-        onClose={() => setInspectingItem(null)}
+        onClose={() => setDrawerItem(null)}
         onStartAction={(action, item) => {
           setPreselectedItem(item);
           setActionType(action);

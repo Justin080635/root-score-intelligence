@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 
 interface SpoilagePathwayDiagramProps {
@@ -10,24 +11,28 @@ interface SpoilagePathwayDiagramProps {
 const STEPS = [
   {
     id: 'receipt',
+    shortLabel: '1. Receipt',
     title: 'Warehouse Receipt',
     summary:
       'Every commodity lot enters with intake weight, supplier reference, and receipt date so batch ageing is tracked from arrival.',
   },
   {
     id: 'storage',
+    shortLabel: '2. Storage Hold',
     title: 'Storage Exposure',
     summary:
       'Ambient yards vs cold rooms separate temperature-sensitive hold duration, humidity risk, and handling transfers.',
   },
   {
     id: 'issued',
+    shortLabel: '3. Issued to Line',
     title: 'Issued to Line',
     summary:
       'Usable raw material transferred to production batches feeds your verified Processing Material Balance.',
   },
   {
     id: 'spoilage',
+    shortLabel: '4. Spoilage Write-Off',
     title: 'Spoilage Write-Off',
     summary:
       'Damaged, mouldy, or expired stock is logged separately from line waste so cold-room upgrades reflect true storage losses.',
@@ -41,6 +46,7 @@ export function SpoilagePathwayDiagram({
   spoilageQuantityDisplay,
 }: SpoilagePathwayDiagramProps) {
   const [activeStep, setActiveStep] = useState<(typeof STEPS)[number]['id']>('storage');
+  const shouldReduceMotion = useReducedMotion();
   const currentStep = STEPS.find((s) => s.id === activeStep) ?? STEPS[1];
 
   return (
@@ -57,7 +63,7 @@ export function SpoilagePathwayDiagram({
           <defs>
             <linearGradient id="rs-sp-canvas" x1="0" y1="0" x2="760" y2="206" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FAF9F5" />
-              <stop offset="100%" stopColor="#F2F4EE" />
+              <stop offset="100%" stopColor="#EFF3EE" />
             </linearGradient>
             <linearGradient id="rs-sp-hold" x1="270" y1="54" x2="464" y2="146" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#E9EFE8" />
@@ -82,7 +88,7 @@ export function SpoilagePathwayDiagram({
           <path
             d="M 192 100 H 270"
             stroke="#174B3A"
-            strokeWidth="3"
+            strokeWidth="3.5"
             strokeOpacity="0.35"
             strokeLinecap="round"
           />
@@ -90,16 +96,29 @@ export function SpoilagePathwayDiagram({
             d="M 464 82 C 510 82, 515 58, 562 58"
             stroke="#347C65"
             strokeWidth={activeStep === 'issued' ? 12 : 9}
-            strokeOpacity={activeStep === 'issued' ? 0.42 : 0.28}
+            strokeOpacity={activeStep === 'issued' ? 0.44 : 0.28}
             strokeLinecap="round"
           />
           <path
             d="M 464 118 C 510 118, 515 144, 562 144"
             stroke="#C96C55"
             strokeWidth={activeStep === 'spoilage' ? 10 : 8}
-            strokeOpacity={activeStep === 'spoilage' ? 0.45 : 0.32}
+            strokeOpacity={activeStep === 'spoilage' ? 0.46 : 0.32}
             strokeLinecap="round"
           />
+
+          {!shouldReduceMotion ? (
+            <motion.path
+              d="M 464 82 C 510 82, 515 58, 562 58"
+              stroke="#174B3A"
+              strokeWidth="2"
+              strokeDasharray="6 14"
+              strokeLinecap="round"
+              animate={{ strokeDashoffset: [0, -20] }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+              opacity={0.45}
+            />
+          ) : null}
 
           {/* Step 1: Receipt */}
           <g
@@ -123,18 +142,18 @@ export function SpoilagePathwayDiagram({
               rx="10"
               fill="#FFFFFF"
               stroke={activeStep === 'receipt' ? '#174B3A' : '#B9C8BE'}
-              strokeWidth={activeStep === 'receipt' ? 2 : 1.4}
+              strokeWidth={activeStep === 'receipt' ? 2.2 : 1.4}
               filter="url(#rs-sp-shadow)"
             />
             <text
               x="38"
               y="84"
               fill="#347C65"
-              fontSize="10"
-              fontWeight="700"
-              fontFamily="Manrope, sans-serif"
+              fontSize="10.5"
+              fontWeight="600"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              WAREHOUSE RECEIPT
+              Warehouse receipt
             </text>
             <text
               x="38"
@@ -142,19 +161,19 @@ export function SpoilagePathwayDiagram({
               fill="#202B27"
               fontSize="12.5"
               fontWeight="600"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              Raw Commodity Lot
+              Raw commodity lot
             </text>
             <text
               x="38"
               y="123"
-              fill="#65736C"
+              fill="#4A5851"
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               {typeof lotCount === 'number' && lotCount > 0
-                ? `${lotCount} active lot(s)`
+                ? `${lotCount} active ${lotCount === 1 ? 'lot' : 'lots'}`
                 : isIllustrative
                   ? '6 sample stock lots'
                   : '-- kg · Intake date'}
@@ -183,18 +202,18 @@ export function SpoilagePathwayDiagram({
               rx="10"
               fill="url(#rs-sp-hold)"
               stroke={activeStep === 'storage' ? '#174B3A' : '#347C65'}
-              strokeWidth={activeStep === 'storage' ? 2 : 1.4}
+              strokeWidth={activeStep === 'storage' ? 2.2 : 1.4}
               filter="url(#rs-sp-shadow)"
             />
             <text
               x="284"
               y="78"
-              fill="#174B3A"
-              fontSize="10"
-              fontWeight="700"
-              fontFamily="Manrope, sans-serif"
+              fill="#347C65"
+              fontSize="10.5"
+              fontWeight="600"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              STORAGE EXPOSURE
+              Storage hold
             </text>
             <text
               x="284"
@@ -202,16 +221,16 @@ export function SpoilagePathwayDiagram({
               fill="#202B27"
               fontSize="12.5"
               fontWeight="600"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              Ambient / Cold Hold
+              Ambient / cold hold
             </text>
             <text
               x="284"
               y="116"
-              fill="#65736C"
+              fill="#4A5851"
               fontSize="11"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
               Humidity, pest &amp; ageing window
             </text>
@@ -248,7 +267,7 @@ export function SpoilagePathwayDiagram({
               rx="10"
               fill="#FFFFFF"
               stroke={activeStep === 'issued' ? '#174B3A' : '#347C65'}
-              strokeWidth={activeStep === 'issued' ? 2 : 1.4}
+              strokeWidth={activeStep === 'issued' ? 2.2 : 1.4}
               filter="url(#rs-sp-shadow)"
             />
             <text
@@ -257,14 +276,14 @@ export function SpoilagePathwayDiagram({
               fill="#174B3A"
               fontSize="12"
               fontWeight="600"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              Issued to Line
+              Issued to line
             </text>
             <text
               x="576"
               y="73"
-              fill="#65736C"
+              fill="#4A5851"
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -294,7 +313,7 @@ export function SpoilagePathwayDiagram({
               rx="10"
               fill="#FBF0ED"
               stroke={activeStep === 'spoilage' ? '#8F3824' : '#C96C55'}
-              strokeWidth={activeStep === 'spoilage' ? 2 : 1.4}
+              strokeWidth={activeStep === 'spoilage' ? 2.2 : 1.4}
               filter="url(#rs-sp-shadow)"
             />
             <text
@@ -303,9 +322,9 @@ export function SpoilagePathwayDiagram({
               fill="#8F3824"
               fontSize="12"
               fontWeight="600"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              Spoilage Write-Off
+              Spoilage write-off
             </text>
             <text
               x="576"
@@ -317,7 +336,7 @@ export function SpoilagePathwayDiagram({
               {spoilageQuantityDisplay
                 ? spoilageQuantityDisplay
                 : typeof spoilageCount === 'number' && spoilageCount > 0
-                  ? `${spoilageCount} spoilage log(s)`
+                  ? `${spoilageCount} spoilage ${spoilageCount === 1 ? 'record' : 'records'}`
                   : isIllustrative
                     ? '2,040 kg · 4.8% (Demo)'
                     : '-- % · -- NGN lost'}
@@ -326,17 +345,39 @@ export function SpoilagePathwayDiagram({
         </svg>
       </div>
 
-      <div className="rounded-xl border border-[#DDE3DD] bg-white px-4 py-3">
-        <p className="text-xs font-semibold text-[#174B3A]">{currentStep.title}</p>
-        <p className="mt-0.5 text-xs text-[#65736C]">{currentStep.summary}</p>
+      <div className="space-y-3 rounded-xl border border-[#DDE3DD] bg-white px-4 py-3.5">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Select storage pathway stage">
+          {STEPS.map((step) => {
+            const active = step.id === activeStep;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => setActiveStep(step.id)}
+                aria-pressed={active}
+                className={`min-h-[32px] rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-[#174B3A] text-white'
+                    : 'border border-[#DDE3DD] bg-[#F7F6F0] text-[#4A5851] hover:border-[#347C65] hover:text-[#174B3A]'
+                }`}
+              >
+                {step.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+        <div className="border-t border-[#E9EFE8] pt-2.5">
+          <p className="text-xs font-semibold text-[#174B3A]">{currentStep.title}</p>
+          <p className="mt-1 text-xs leading-relaxed text-[#4A5851]">{currentStep.summary}</p>
+        </div>
       </div>
 
-      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#65736C]">
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A5851]">
         <span>
           Diagrammatic inventory holding pathway tracking usable dispatch versus
           avoidable storage spoilage.
         </span>
-        <span className="font-[family-name:var(--font-mono)] text-[11px]">
+        <span className="font-[family-name:var(--font-mono)] text-xs">
           {isIllustrative ? 'Illustrative preview pathway' : 'Values awaiting warehouse logs'}
         </span>
       </figcaption>

@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import type { ResourceFlowModel } from '../../types/dashboard';
 
@@ -16,8 +17,20 @@ const STREAM_ORDER = [
   'unexplained_difference',
 ] as const;
 
+const STREAM_SHORT_LABELS: Record<(typeof STREAM_ORDER)[number], string> = {
+  defined_input: 'Raw input',
+  added_inputs: 'Added inputs',
+  saleable_output: 'Finished goods',
+  unavoidable_byproducts: 'By-products',
+  avoidable_waste: 'Avoidable waste',
+  production_spoilage: 'Line spoilage',
+  inventory_spoilage: 'Storage spoilage',
+  unexplained_difference: 'Unreconciled',
+};
+
 export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
   const [selectedId, setSelectedId] = useState<string>('saleable_output');
+  const shouldReduceMotion = useReducedMotion();
 
   const getCat = (id: string) => flow?.categories.find((c) => c.id === id);
 
@@ -49,19 +62,23 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
           <defs>
             <linearGradient id="rs-mf-canvas" x1="0" y1="0" x2="840" y2="356" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FAF9F5" />
-              <stop offset="100%" stopColor="#F2F4EE" />
+              <stop offset="100%" stopColor="#EFF3EE" />
             </linearGradient>
-            <linearGradient id="rs-mf-hub" x1="314" y1="116" x2="484" y2="228" gradientUnits="userSpaceOnUse">
+            <linearGradient id="rs-mf-hub" x1="314" y1="114" x2="484" y2="230" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#174B3A" />
               <stop offset="100%" stopColor="#266450" />
             </linearGradient>
             <linearGradient id="rs-mf-flow-forest" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#174B3A" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#347C65" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#347C65" stopOpacity="0.46" />
+            </linearGradient>
+            <linearGradient id="rs-mf-flow-green" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#347C65" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#C6D65A" stopOpacity="0.42" />
             </linearGradient>
             <linearGradient id="rs-mf-flow-terra" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#C96C55" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#C96C55" stopOpacity="0.44" />
+              <stop offset="0%" stopColor="#D9A441" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#C96C55" stopOpacity="0.48" />
             </linearGradient>
             <filter id="rs-mf-shadow" x="-10%" y="-10%" width="120%" height="130%">
               <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#174B3A" floodOpacity="0.08" />
@@ -78,6 +95,10 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
             stroke="#DDE3DD"
           />
 
+          {/* Subtle background architectural grid guides */}
+          <line x1="260" y1="16" x2="260" y2="340" stroke="#DDE3DD" strokeWidth="1" strokeDasharray="3 5" opacity="0.7" />
+          <line x1="536" y1="16" x2="536" y2="340" stroke="#DDE3DD" strokeWidth="1" strokeDasharray="3 5" opacity="0.7" />
+
           {/* Flow ribbon paths (Left inputs -> Processing & Storage Hub) */}
           <path
             d="M 206 112 C 254 112, 268 154, 314 154"
@@ -89,7 +110,7 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
             d="M 206 218 C 254 218, 268 184, 314 184"
             stroke="#347C65"
             strokeWidth={isSelected('added_inputs') ? 14 : 11}
-            strokeOpacity={isSelected('added_inputs') ? 0.42 : 0.24}
+            strokeOpacity={isSelected('added_inputs') ? 0.44 : 0.24}
             strokeLinecap="round"
           />
 
@@ -98,14 +119,14 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
             d="M 484 142 C 534 142, 540 42, 588 42"
             stroke="#174B3A"
             strokeWidth={isSelected('saleable_output') ? 20 : 17}
-            strokeOpacity={isSelected('saleable_output') ? 0.42 : 0.25}
+            strokeOpacity={isSelected('saleable_output') ? 0.44 : 0.25}
             strokeLinecap="round"
           />
           <path
             d="M 484 156 C 534 156, 540 94, 588 94"
             stroke="#347C65"
             strokeWidth={isSelected('unavoidable_byproducts') ? 13 : 10}
-            strokeOpacity={isSelected('unavoidable_byproducts') ? 0.42 : 0.26}
+            strokeOpacity={isSelected('unavoidable_byproducts') ? 0.44 : 0.26}
             strokeLinecap="round"
           />
           <path
@@ -134,6 +155,32 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
             strokeLinecap="round"
           />
 
+          {/* Subtle directional flow pulse on primary channels */}
+          {!shouldReduceMotion ? (
+            <>
+              <motion.path
+                d="M 206 112 C 254 112, 268 154, 314 154"
+                stroke="#174B3A"
+                strokeWidth="2.5"
+                strokeDasharray="8 16"
+                strokeLinecap="round"
+                animate={{ strokeDashoffset: [0, -24] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+                opacity={0.45}
+              />
+              <motion.path
+                d="M 484 142 C 534 142, 540 42, 588 42"
+                stroke="#174B3A"
+                strokeWidth="2.5"
+                strokeDasharray="8 16"
+                strokeLinecap="round"
+                animate={{ strokeDashoffset: [0, -24] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+                opacity={0.45}
+              />
+            </>
+          ) : null}
+
           {/* LEFT COLUMN: Inputs */}
           <g
             role="button"
@@ -156,18 +203,18 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
               rx="10"
               fill="#FFFFFF"
               stroke={isSelected('defined_input') ? '#174B3A' : '#B9C8BE'}
-              strokeWidth={isSelected('defined_input') ? 2 : 1.4}
+              strokeWidth={isSelected('defined_input') ? 2.2 : 1.4}
               filter="url(#rs-mf-shadow)"
             />
             <text
               x="36"
               y="97"
               fill="#347C65"
-              fontSize="10"
-              fontWeight="700"
-              fontFamily="Manrope, sans-serif"
+              fontSize="10.5"
+              fontWeight="600"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              MAIN INPUT
+              Raw materials
             </text>
             <text
               x="36"
@@ -175,14 +222,14 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
               fill="#202B27"
               fontSize="12"
               fontWeight="600"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
               Main raw materials in
             </text>
             <text
               x="36"
               y="135"
-              fill="#65736C"
+              fill="#4A5851"
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -212,18 +259,18 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
               rx="10"
               fill="#FFFFFF"
               stroke={isSelected('added_inputs') ? '#174B3A' : '#B9C8BE'}
-              strokeWidth={isSelected('added_inputs') ? 2 : 1.3}
+              strokeWidth={isSelected('added_inputs') ? 2.2 : 1.3}
               filter="url(#rs-mf-shadow)"
             />
             <text
               x="36"
               y="203"
               fill="#347C65"
-              fontSize="10"
-              fontWeight="700"
-              fontFamily="Manrope, sans-serif"
+              fontSize="10.5"
+              fontWeight="600"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              ADDED IN-PROCESS
+              Added in process
             </text>
             <text
               x="36"
@@ -231,14 +278,14 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
               fill="#202B27"
               fontSize="12"
               fontWeight="600"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
               Water &amp; extra ingredients
             </text>
             <text
               x="36"
               y="241"
-              fill="#65736C"
+              fill="#4A5851"
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -259,38 +306,48 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
               stroke="#174B3A"
               strokeWidth="1.5"
             />
+            <rect
+              x="320"
+              y="120"
+              width="158"
+              height="104"
+              rx="8"
+              stroke="#FFFFFF"
+              strokeOpacity="0.14"
+              strokeWidth="1"
+            />
             <text
-              x="328"
-              y="140"
+              x="330"
+              y="142"
               fill="#C6D65A"
-              fontSize="10"
-              fontWeight="700"
-              fontFamily="Manrope, sans-serif"
+              fontSize="10.5"
+              fontWeight="600"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              PROCESSING &amp; STORAGE
+              Processing &amp; storage
             </text>
             <text
-              x="328"
-              y="162"
+              x="330"
+              y="164"
               fill="#FFFFFF"
-              fontSize="13"
+              fontSize="14"
               fontWeight="700"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
-              Material Balance
+              Material balance
             </text>
             <text
-              x="328"
-              y="182"
+              x="330"
+              y="184"
               fill="#E9EFE8"
               fontSize="11"
-              fontFamily="Manrope, sans-serif"
+              fontFamily="Plus Jakarta Sans, sans-serif"
             >
               Receiving, holding &amp; lines
             </text>
             <text
-              x="328"
-              y="208"
+              x="330"
+              y="209"
               fill="#C6D65A"
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
@@ -322,7 +379,7 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
               stroke: '#347C65',
               accent: '#347C65',
               titleColor: '#202B27',
-              valColor: '#347C65',
+              valColor: '#174B3A',
               dashed: false,
             },
             {
@@ -368,7 +425,7 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
               cat: unexplained,
               fill: '#FDF7EA',
               stroke: '#D9A441',
-              accent: '#D9A441',
+              accent: '#B47E19',
               titleColor: '#6E4B0A',
               valColor: '#6E4B0A',
               dashed: true,
@@ -399,22 +456,29 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
                   fill={node.fill}
                   stroke={active ? '#174B3A' : node.stroke}
                   strokeDasharray={node.dashed ? '4 3' : undefined}
-                  strokeWidth={active ? 2 : 1.3}
+                  strokeWidth={active ? 2.2 : 1.3}
                   filter="url(#rs-mf-shadow)"
                 />
-                <circle cx="602" cy={node.y + 23} r="3.5" fill={node.accent} />
+                <rect
+                  x="596"
+                  y={node.y + 11}
+                  width="3"
+                  height="24"
+                  rx="1.5"
+                  fill={node.accent}
+                />
                 <text
-                  x="614"
+                  x="608"
                   y={node.y + 19}
                   fill={node.titleColor}
                   fontSize="11.5"
                   fontWeight="600"
-                  fontFamily="Manrope, sans-serif"
+                  fontFamily="Plus Jakarta Sans, sans-serif"
                 >
                   {node.label}
                 </text>
                 <text
-                  x="614"
+                  x="608"
                   y={node.y + 36}
                   fill={node.valColor}
                   fontSize="11"
@@ -429,48 +493,47 @@ export function MaterialFlowDiagram({ flow }: MaterialFlowDiagramProps) {
         </svg>
       </div>
 
-      {/* Interactive stream detail bar (Level 2 explanation) */}
-      <div className="flex flex-col gap-2 rounded-xl border border-[#DDE3DD] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
+      {/* Interactive stream selector + detail bar (ensures every node is accessible on mobile & keyboard) */}
+      <div className="space-y-3 rounded-xl border border-[#DDE3DD] bg-white px-4 py-3.5">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Select material balance stream">
+          {STREAM_ORDER.map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSelectedId(id)}
+              aria-pressed={isSelected(id)}
+              className={`min-h-[32px] rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                isSelected(id)
+                  ? 'bg-[#174B3A] text-white'
+                  : 'border border-[#DDE3DD] bg-[#F7F6F0] text-[#4A5851] hover:border-[#347C65] hover:text-[#174B3A]'
+              }`}
+            >
+              {STREAM_SHORT_LABELS[id]}
+            </button>
+          ))}
+        </div>
+
+        <div className="border-t border-[#E9EFE8] pt-2.5">
           <p className="text-xs font-semibold text-[#174B3A]">
             {selectedCategory?.label ?? 'Material stream'}
-            <span className="ml-2 font-[family-name:var(--font-mono)] font-normal text-[#65736C] tabular-nums">
+            <span className="ml-2 font-[family-name:var(--font-mono)] font-normal text-[#4A5851] tabular-nums">
               {selectedCategory?.quantityDisplay ?? '-- kg'} ({selectedCategory?.shareDisplay ?? '-- %'})
             </span>
           </p>
-          <p className="mt-0.5 text-xs text-[#65736C]">
+          <p className="mt-1 text-xs leading-relaxed text-[#4A5851]">
             {selectedCategory?.note ??
-              'Click or hover any node above to inspect how inputs and losses are categorised.'}
+              'Select any node or stream button above to inspect how inputs and losses are categorised.'}
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-          {STREAM_ORDER.slice(0, 4).map((id) => {
-            const cat = getCat(id);
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setSelectedId(id)}
-                className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                  isSelected(id)
-                    ? 'bg-[#174B3A] text-white'
-                    : 'bg-[#F7F6F0] text-[#65736C] hover:text-[#174B3A]'
-                }`}
-              >
-                {cat?.label.split(' ')[0] ?? id}
-              </button>
-            );
-          })}
         </div>
       </div>
 
-      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#65736C]">
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A5851]">
         <span>
           {isIllustrative
             ? 'Example material flow showing how inputs split into finished goods, by-products, losses, and unaccounted differences.'
             : 'Material flow structure ready for your intake, output, and spoilage weights.'}
         </span>
-        <span className="font-[family-name:var(--font-mono)] text-[11px]">
+        <span className="font-[family-name:var(--font-mono)] text-xs">
           {isIllustrative ? 'Example figures' : 'Layout only · Waiting for records'}
         </span>
       </figcaption>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Download, Lock, SlidersHorizontal } from 'lucide-react';
 import { AlertBanner } from '../components/ui/AlertBanner';
+import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { FormField, SelectInput } from '../components/ui/FormElements';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -136,7 +137,7 @@ export function SettingsPage() {
 
               <div className="rounded-xl border border-[#C5D5CA] bg-[#E9EFE8]/60 p-3.5">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#174B3A]">
-                  <Lock className="h-3.5 w-3.5 text-[#347C65]" aria-hidden="true" />
+                  <Lock className="h-3.5 w-3.5 text-[#174B3A]" aria-hidden="true" />
                   <span>Energy Carrier Separation</span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[#202B27]">
@@ -154,28 +155,28 @@ export function SettingsPage() {
           />
           <CardContent className="space-y-3 text-xs leading-relaxed text-[#202B27]">
             <div className="flex items-start gap-2.5 border-b border-[#DDE3DD] pb-3">
-              <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-[#347C65]" aria-hidden="true" />
+              <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-[#174B3A]" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-[#174B3A]">Draft batches never default to zero</p>
-                <p className="mt-0.5 text-[#65736C]">
+                <p className="mt-0.5 text-[#4A5851]">
                   In-progress batches stay flagged as draft rather than recording false 0 kg output.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-2.5 border-b border-[#DDE3DD] pb-3">
-              <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-[#347C65]" aria-hidden="true" />
+              <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-[#174B3A]" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-[#174B3A]">By-products kept distinct from waste</p>
-                <p className="mt-0.5 text-[#65736C]">
+                <p className="mt-0.5 text-[#4A5851]">
                   Peels, bran, and husks sold for animal feed remain separate from avoidable waste.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-[#347C65]" aria-hidden="true" />
+              <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0 text-[#174B3A]" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-[#174B3A]">No automated backend formulas in UI</p>
-                <p className="mt-0.5 text-[#65736C]">
+                <p className="mt-0.5 text-[#4A5851]">
                   Yield percentages, kWh-equivalent conversions, and investment SCR wait for server calculation.
                 </p>
               </div>
@@ -193,7 +194,7 @@ export function SettingsPage() {
         <CardContent className="space-y-4">
           {recentDownload ? (
             <div className="flex items-center gap-2 rounded-xl border border-[#347C65]/40 bg-[#E9EFE8] px-4 py-2.5 text-xs font-medium text-[#174B3A]">
-              <Check className="h-4 w-4 text-[#347C65]" aria-hidden="true" />
+              <Check className="h-4 w-4 text-[#174B3A]" aria-hidden="true" />
               <span>Downloaded {recentDownload}</span>
             </div>
           ) : null}
@@ -208,18 +209,19 @@ export function SettingsPage() {
                   <h3 className="text-sm font-semibold text-[#174B3A]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#65736C]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#4A5851]">
                     {item.description}
                   </p>
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => handleDownloadTemplate(item.type, item.fileName)}
-                  className="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-[#DDE3DD] bg-white px-3.5 text-xs font-semibold text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] whitespace-nowrap"
+                  className="mt-4 w-full"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Download CSV template</span>
-                </button>
+                </Button>
               </div>
             ))}
           </div>

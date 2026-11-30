@@ -19,10 +19,12 @@ export function ProfileCompletenessPanel({
   onJumpToItem,
 }: ProfileCompletenessPanelProps) {
   const allSupplied = completeness.missingItems.length === 0;
+  const pct = Math.round(
+    (completeness.suppliedCount / Math.max(1, completeness.totalCount)) * 100,
+  );
 
   return (
     <div className="space-y-6">
-      {/* G. Profile Completeness */}
       <Card
         as="section"
         tone="glass"
@@ -37,6 +39,31 @@ export function ProfileCompletenessPanel({
           }
         />
         <CardContent className="space-y-4">
+          <div>
+            <div className="mb-1.5 flex items-center justify-between text-xs text-[#4A5851]">
+              <span>Background context progress</span>
+              <span className="font-[family-name:var(--font-mono)] font-semibold text-[#174B3A] tabular-nums">
+                {pct}%
+              </span>
+            </div>
+            <div
+              className="h-2 w-full overflow-hidden rounded-full bg-[#DDE3DD]"
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Business profile completeness"
+            >
+              <div
+                className="h-full rounded-full transition-[width] duration-300 ease-out"
+                style={{
+                  width: `${pct}%`,
+                  background: 'linear-gradient(90deg, #174B3A 0%, #347C65 100%)',
+                }}
+              />
+            </div>
+          </div>
+
           <ul className="divide-y divide-[#DDE3DD]" id="profile-completeness-heading">
             {completeness.items.map((item) => (
               <li
@@ -59,7 +86,7 @@ export function ProfileCompletenessPanel({
                     <p className="text-sm font-medium text-[#202B27]">
                       {item.label}
                     </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#65736C]">
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#4A5851]">
                       {item.summaryText}
                     </p>
                   </div>
@@ -69,7 +96,7 @@ export function ProfileCompletenessPanel({
                   <button
                     type="button"
                     onClick={() => onJumpToItem(item)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#DDE3DD] bg-white px-2.5 py-1 text-xs font-semibold text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] whitespace-nowrap"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DDE3DD] bg-white px-2.5 py-1 text-xs font-semibold text-[#174B3A] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A] whitespace-nowrap"
                   >
                     <span>{isEditing ? 'Focus' : 'Add'}</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -83,7 +110,7 @@ export function ProfileCompletenessPanel({
             ))}
           </ul>
 
-          <div className="rounded-xl border border-[#DDE3DD] bg-[#F7F6F0]/80 px-3.5 py-3 text-xs leading-relaxed text-[#65736C]">
+          <div className="rounded-xl border border-[#DDE3DD] bg-[#F7F6F0]/80 px-3.5 py-3 text-xs leading-relaxed text-[#4A5851]">
             <div className="flex items-start gap-2">
               <Info
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174B3A]"
@@ -105,7 +132,6 @@ export function ProfileCompletenessPanel({
         </CardContent>
       </Card>
 
-      {/* Account & Management Distinction */}
       <Card as="section" tone="glass">
         <CardHeader
           title="Account & Workspace Scope"
@@ -123,13 +149,13 @@ export function ProfileCompletenessPanel({
             <p className="text-sm font-medium text-[#202B27]">
               {DEFAULT_USER_PROFILE.fullName}
             </p>
-            <p className="text-xs text-[#65736C]">
+            <p className="text-xs text-[#4A5851]">
               {DEFAULT_USER_PROFILE.roleTitle} ·{' '}
               <span className="font-[family-name:var(--font-mono)]">
                 {DEFAULT_USER_PROFILE.email}
               </span>
             </p>
-            <p className="pt-1 text-xs leading-relaxed text-[#65736C]">
+            <p className="pt-1 text-xs leading-relaxed text-[#4A5851]">
               Personal sign-in details are managed through your top-right account
               menu once authentication is enabled.
             </p>
@@ -138,17 +164,17 @@ export function ProfileCompletenessPanel({
           <div className="space-y-2 border-t border-[#DDE3DD] pt-3.5">
             <Link
               to="/app/team"
-              className="flex items-center justify-between rounded-xl border border-[#DDE3DD] bg-white/90 px-3 py-2.5 text-xs font-semibold text-[#202B27] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8]/60 hover:text-[#174B3A]"
+              className="flex items-center justify-between rounded-xl border border-[#DDE3DD] bg-white/95 px-3.5 py-2.5 text-xs font-semibold text-[#202B27] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8]/60 hover:text-[#174B3A]"
             >
               <span className="inline-flex items-center gap-2">
                 <Users className="h-3.5 w-3.5 text-[#347C65]" aria-hidden="true" />
                 <span>Team &amp; Access</span>
               </span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#65736C]" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#4A5851]" aria-hidden="true" />
             </Link>
             <Link
               to="/app/settings"
-              className="flex items-center justify-between rounded-xl border border-[#DDE3DD] bg-white/90 px-3 py-2.5 text-xs font-semibold text-[#202B27] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8]/60 hover:text-[#174B3A]"
+              className="flex items-center justify-between rounded-xl border border-[#DDE3DD] bg-white/95 px-3.5 py-2.5 text-xs font-semibold text-[#202B27] transition-colors hover:border-[#347C65] hover:bg-[#E9EFE8]/60 hover:text-[#174B3A]"
             >
               <span className="inline-flex items-center gap-2">
                 <Settings
@@ -157,7 +183,7 @@ export function ProfileCompletenessPanel({
                 />
                 <span>Workspace Settings</span>
               </span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#65736C]" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#4A5851]" aria-hidden="true" />
             </Link>
           </div>
         </CardContent>

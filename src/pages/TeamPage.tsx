@@ -75,7 +75,7 @@ export function TeamPage() {
       render: (row) => (
         <div>
           <p className="font-medium text-[#202B27]">{row.fullName}</p>
-          <p className="text-xs text-[#65736C]">{row.role}</p>
+          <p className="text-xs text-[#4A5851]">{row.role}</p>
         </div>
       ),
     },
@@ -88,7 +88,7 @@ export function TeamPage() {
       key: 'status',
       header: 'Account Status',
       render: (row) => (
-        <span className="text-xs font-medium text-[#347C65]">{row.statusLabel}</span>
+        <span className="text-xs font-semibold text-[#174B3A]">{row.statusLabel}</span>
       ),
     },
   ];
@@ -121,7 +121,7 @@ export function TeamPage() {
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <h2 className="text-sm font-semibold text-[#174B3A]">{role.title}</h2>
-                  <p className="text-xs leading-relaxed text-[#65736C]">
+                  <p className="text-xs leading-relaxed text-[#4A5851]">
                     {role.permissions}
                   </p>
                 </CardContent>
@@ -143,6 +143,18 @@ export function TeamPage() {
           rows={directoryRows}
           getRowKey={(row) => row.id}
           emptyMessage="No workspace members listed"
+          mobileCardRender={(row) => (
+            <div className="space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-semibold text-[#202B27]">{row.fullName}</p>
+                <span className="shrink-0 text-xs font-semibold text-[#174B3A]">
+                  {row.statusLabel}
+                </span>
+              </div>
+              <p className="text-xs text-[#4A5851]">{row.role}</p>
+              <p className="text-xs text-[#202B27]">{row.scope}</p>
+            </div>
+          )}
         />
       </Card>
     </div>

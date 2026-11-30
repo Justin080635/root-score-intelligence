@@ -7,6 +7,7 @@ import {
   formatOptionalQuantity,
   summarizeEnteredBatchMasses,
 } from '../../utils/operationalValidation';
+import { Button } from '../ui/Button';
 import { AnimatedDrawerShell } from '../ui/MotionPrimitives';
 import { OperationalEvidenceBadge } from './OperationalUiPrimitives';
 
@@ -46,7 +47,7 @@ export function ProductionDetailDrawer({
             </p>
             <h2
               id="production-detail-title"
-              className="mt-0.5 text-base font-semibold text-[#174B3A]"
+              className="mt-0.5 text-lg font-bold tracking-tight text-[#174B3A]"
             >
               {record.productName}
             </h2>
@@ -55,17 +56,17 @@ export function ProductionDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close batch details"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#65736C] hover:bg-[#E9EFE8] hover:text-[#174B3A]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#4A5851] hover:bg-[#E9EFE8] hover:text-[#174B3A]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DDE3DD] bg-[#F7F6F0] px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DDE3DD] bg-[#F7F6F0] px-4 py-3 text-[13px]">
             <div>
-              <span className="text-[#65736C]">Production date: </span>
-              <span className="font-[family-name:var(--font-mono)] font-semibold text-[#202B27]">
+              <span className="text-[#4A5851]">Production date: </span>
+              <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-[#202B27]">
                 {record.productionDate}
               </span>
             </div>
@@ -73,7 +74,7 @@ export function ProductionDetailDrawer({
           </div>
 
           <section>
-            <h3 className="text-xs font-semibold tracking-wide text-[#202B27]">
+            <h3 className="text-sm font-semibold text-[#174B3A]">
               Materials used
             </h3>
             <ul className="mt-2 divide-y divide-[#DDE3DD] rounded-lg border border-[#DDE3DD]">
@@ -97,7 +98,7 @@ export function ProductionDetailDrawer({
             </h3>
             <div className="mt-2 space-y-2 rounded-lg border border-[#DDE3DD] bg-white p-3.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#65736C]">Saleable finished output</span>
+                <span className="text-[#4A5851]">Saleable finished output</span>
                 <span className="font-[family-name:var(--font-mono)] font-semibold text-[#174B3A] tabular-nums">
                   {formatOptionalQuantity(
                     record.saleableOutput.quantity,
@@ -106,7 +107,7 @@ export function ProductionDetailDrawer({
                 </span>
               </div>
               {record.saleableOutput.packCountNote ? (
-                <p className="text-[11px] text-[#65736C]">
+                <p className="text-[11px] text-[#4A5851]">
                   Packing note: {record.saleableOutput.packCountNote}
                 </p>
               ) : null}
@@ -137,7 +138,7 @@ export function ProductionDetailDrawer({
               Recorded losses &amp; variances
             </h3>
             {record.losses.length === 0 ? (
-              <p className="mt-2 text-xs text-[#65736C]">
+              <p className="mt-2 text-xs text-[#4A5851]">
                 No production losses or rejections logged for this batch.
               </p>
             ) : (
@@ -155,7 +156,7 @@ export function ProductionDetailDrawer({
                         {formatOptionalQuantity(loss.quantity, MASS_UNIT_LABELS[loss.unit])}
                       </span>
                     </div>
-                    <p className="mt-1 text-[#65736C]">{loss.description}</p>
+                    <p className="mt-1 text-[#4A5851]">{loss.description}</p>
                   </li>
                 ))}
               </ul>
@@ -163,7 +164,7 @@ export function ProductionDetailDrawer({
 
             {massSummary.unaccountedDifferenceKg !== null &&
             massSummary.unaccountedDifferenceKg > 0 ? (
-              <p className="mt-2 rounded-lg border border-[#DDE3DD] bg-[#F7F6F0] px-3 py-2 text-[11px] text-[#65736C]">
+              <p className="mt-2 rounded-lg border border-[#DDE3DD] bg-[#F7F6F0] px-3 py-2 text-[11px] text-[#4A5851]">
                 Unaccounted weight difference:{' '}
                 <strong className="font-[family-name:var(--font-mono)] text-[#202B27]">
                   {massSummary.unaccountedDifferenceKg.toLocaleString('en-NG')} kg
@@ -176,13 +177,13 @@ export function ProductionDetailDrawer({
           <section className="space-y-2 border-t border-[#DDE3DD] pt-4 text-xs">
             <div>
               <span className="font-semibold text-[#202B27]">Evidence reference: </span>
-              <span className="font-[family-name:var(--font-mono)] text-[#65736C]">
+              <span className="font-[family-name:var(--font-mono)] text-[#4A5851]">
                 {record.evidenceReference || 'None attached'}
               </span>
             </div>
             <div>
               <span className="font-semibold text-[#202B27]">Notes: </span>
-              <span className="text-[#65736C]">
+              <span className="text-[#4A5851]">
                 {record.notes || 'No supervisor notes added.'}
               </span>
             </div>
@@ -212,27 +213,23 @@ export function ProductionDetailDrawer({
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#C96C55]/45 bg-white px-3 text-xs font-semibold text-[#8F3824] hover:bg-[#FBF0ED]"
-            >
+            <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Delete</span>
-            </button>
+            </Button>
           )}
 
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => {
               onClose();
               onEdit(record);
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#174B3A] px-4 text-xs font-semibold text-white hover:bg-[#347C65]"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Edit Batch</span>
-          </button>
+          </Button>
         </div>
         </>
       ) : null}

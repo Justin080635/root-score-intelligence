@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { MOTION_TRANSITION_STORY, SECTION_VIEWPORT } from '../../theme/motion';
 
 const TRUST_COMMITMENTS = [
@@ -41,10 +41,12 @@ const TRUST_COMMITMENTS = [
 ] as const;
 
 export function TransparencySection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.section
       id="transparency"
-      initial={{ opacity: 0, y: 12 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={SECTION_VIEWPORT}
       transition={MOTION_TRANSITION_STORY}
@@ -52,13 +54,13 @@ export function TransparencySection() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-wide text-[#347C65]">
+          <p className="text-[13px] font-semibold text-[#174B3A]">
             Trust and transparency
           </p>
           <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#202B27] text-balance sm:text-4xl">
             Honest intelligence that respects how real businesses operate
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#65736C] sm:text-base">
+          <p className="mt-4 text-sm leading-relaxed text-[#4A5851] sm:text-base">
             Credible decisions come from knowing both what your numbers show and
             where records remain incomplete.
           </p>
@@ -67,13 +69,13 @@ export function TransparencySection() {
         <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-8 border-t border-[#DDE3DD] pt-10 md:grid-cols-2 lg:grid-cols-3">
           {TRUST_COMMITMENTS.map((item) => (
             <div key={item.number} className="space-y-2.5">
-              <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-[#347C65] tabular-nums">
+              <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-[#174B3A] tabular-nums">
                 {item.number}
               </span>
-              <h3 className="text-base font-semibold leading-snug text-[#202B27]">
+              <h3 className="text-[17px] font-semibold leading-snug text-[#202B27]">
                 {item.title}
               </h3>
-              <p className="text-sm leading-relaxed text-[#65736C]">
+              <p className="text-sm leading-relaxed text-[#4A5851]">
                 {item.description}
               </p>
             </div>

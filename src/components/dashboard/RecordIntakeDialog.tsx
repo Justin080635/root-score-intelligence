@@ -7,6 +7,7 @@ import {
 } from '../../terminology/dictionary';
 import { withWorkspaceMode } from '../../utils/navigation';
 import { AlertBanner } from '../ui/AlertBanner';
+import { Button, LinkButton } from '../ui/Button';
 import { FormField, SelectInput } from '../ui/FormElements';
 import { AnimatedModalShell } from '../ui/MotionPrimitives';
 
@@ -90,7 +91,7 @@ export function RecordIntakeDialog({
                 ? 'Add a Business Record'
                 : 'Upload Spreadsheets or Bills'}
             </h2>
-            <p className="mt-1 text-xs text-[#65736C]">
+            <p className="mt-1 text-xs text-[#4A5851]">
               Choose which part of your operations you want to record and see
               what information is helpful to have ready.
             </p>
@@ -99,7 +100,7 @@ export function RecordIntakeDialog({
             type="button"
             onClick={onClose}
             aria-label="Close record intake dialog"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#65736C] hover:bg-[#E9EFE8] hover:text-[#174B3A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[#4A5851] hover:bg-[#E9EFE8] hover:text-[#174B3A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174B3A]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -165,20 +166,20 @@ export function RecordIntakeDialog({
                     <span className="font-semibold text-[#202B27]">
                       {term.inputGuidance.fieldQuestion}
                     </span>
-                    <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#347C65]">
+                    <span className="font-[family-name:var(--font-mono)] text-xs text-[#174B3A]">
                       {term.inputGuidance.isRequiredByDefault
                         ? 'Required'
                         : 'Optional'}{' '}
                       · {term.unit}
                     </span>
                   </div>
-                  <p className="mt-1 text-[#65736C]">
+                  <p className="mt-1 text-[#4A5851]">
                     {term.inputGuidance.whatIsRequired}{' '}
                     <span className="font-medium text-[#202B27]">
                       {term.inputGuidance.example}
                     </span>
                   </p>
-                  <p className="mt-1 text-[11px] text-[#65736C]">
+                  <p className="mt-1 text-xs text-[#4A5851]">
                     Why we ask: {term.inputGuidance.whyNeeded}
                   </p>
                 </div>
@@ -208,26 +209,18 @@ export function RecordIntakeDialog({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DDE3DD] bg-[#F7F6F0]/60 px-5 py-3.5 sm:px-6">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-[#DDE3DD] bg-white px-3.5 py-2 text-xs font-semibold text-[#202B27] hover:bg-[#E9EFE8]"
-          >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DDE3DD] bg-[#F7F6F0]/70 px-5 py-3.5 sm:px-6">
+          <Button variant="secondary" size="sm" onClick={onClose}>
             Close
-          </button>
-          <Link
-            to={targetRoute}
-            onClick={onClose}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#174B3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#347C65]"
-          >
+          </Button>
+          <LinkButton to={targetRoute} onClick={onClose} variant="primary" size="sm">
             <span>
               {currentMode === 'upload'
                 ? `Open CSV Import in ${activeStream.shortName}`
                 : `Open ${activeStream.shortName} page`}
             </span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          </LinkButton>
         </div>
       </div>
     </AnimatedModalShell>

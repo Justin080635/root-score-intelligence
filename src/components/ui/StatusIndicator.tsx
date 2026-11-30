@@ -31,9 +31,9 @@ const STATUS_CONFIG: Record<
   },
   not_connected: {
     label: 'Not connected',
-    textClass: 'text-[#65736C]',
+    textClass: 'text-[#4A5851]',
     surfaceClass: 'bg-[#F7F6F0] border-[#DDE3DD]',
-    iconClass: 'text-[#65736C]',
+    iconClass: 'text-[#4A5851]',
     Icon: Link2Off,
   },
   pending_setup: {

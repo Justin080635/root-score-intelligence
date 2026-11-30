@@ -1,16 +1,17 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BrandMark } from '../ui/BrandMark';
+import { LinkButton } from '../ui/Button';
 
 export function LandingFooter() {
   return (
     <div className="bg-[#F7F6F0]">
       {/* Section 9 — Final Call to Action (Surface C) */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-        <div className="rs-surface-emphasis rounded-[20px] border px-6 py-12 text-white sm:px-12 sm:py-16">
+        <div className="rs-surface-emphasis rounded-[24px] border px-6 py-12 text-white sm:px-12 sm:py-16">
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <p className="text-xs font-semibold tracking-wide text-[#C6D65A]">
+              <p className="text-[13px] font-semibold text-[#C6D65A]">
                 Start with clarity
               </p>
               <h2 className="mt-3 text-2xl font-bold tracking-tight text-balance sm:text-4xl">
@@ -24,19 +25,23 @@ export function LandingFooter() {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col lg:items-stretch">
-              <Link
+              <LinkButton
                 to="/app"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#C6D65A] px-5 py-3 text-sm font-semibold text-[#174B3A] transition-colors duration-150 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                variant="emphasis-light"
+                size="lg"
+                className="!bg-[#C6D65A] !border-[#C6D65A] !text-[#174B3A] hover:!bg-white hover:!border-white"
               >
                 <span>Explore the platform</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
+              </LinkButton>
+              <LinkButton
                 to="/app?mode=demo"
-                className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                variant="ghost"
+                size="lg"
+                className="!border !border-white/25 !bg-white/10 !text-white hover:!bg-white/20"
               >
                 Open sample workspace
-              </Link>
+              </LinkButton>
             </div>
           </div>
         </div>
@@ -49,11 +54,11 @@ export function LandingFooter() {
             <div className="space-y-3 md:col-span-5">
               <div className="flex items-center gap-2.5">
                 <BrandMark className="h-7 w-7 shrink-0" />
-                <span className="text-sm font-bold tracking-tight text-[#174B3A]">
+                <span className="text-[15px] font-bold tracking-tight text-[#174B3A]">
                   Root Score Intelligence
                 </span>
               </div>
-              <p className="max-w-sm text-xs leading-relaxed text-[#65736C]">
+              <p className="max-w-sm text-[13px] leading-relaxed text-[#4A5851]">
                 Resource-efficiency and investment intelligence for
                 food-processing SMEs. Built around recorded operational
                 evidence and honest financial assumptions.
@@ -61,16 +66,16 @@ export function LandingFooter() {
             </div>
 
             <div className="space-y-2.5 md:col-span-3">
-              <h3 className="text-xs font-semibold text-[#202B27]">Website</h3>
-              <ul className="space-y-2 text-xs text-[#65736C]">
+              <h3 className="text-[13px] font-semibold text-[#202B27]">Website</h3>
+              <ul className="space-y-2 text-[13px] text-[#4A5851]">
                 <li>
                   <a href="#operational-reality" className="hover:text-[#174B3A]">
-                    Floor realities
+                    The business problem
                   </a>
                 </li>
                 <li>
-                  <a href="#clarity-journey" className="hover:text-[#174B3A]">
-                    From uncertainty to clarity
+                  <a href="#capabilities" className="hover:text-[#174B3A]">
+                    What Root Score shows
                   </a>
                 </li>
                 <li>
@@ -79,8 +84,8 @@ export function LandingFooter() {
                   </a>
                 </li>
                 <li>
-                  <a href="#capabilities" className="hover:text-[#174B3A]">
-                    Core capabilities
+                  <a href="#product-experience" className="hover:text-[#174B3A]">
+                    Product demonstration
                   </a>
                 </li>
                 <li>
@@ -92,13 +97,13 @@ export function LandingFooter() {
             </div>
 
             <div className="space-y-2.5 md:col-span-4">
-              <h3 className="text-xs font-semibold text-[#202B27]">
-                Platform Workspace
+              <h3 className="text-[13px] font-semibold text-[#202B27]">
+                Platform workspace
               </h3>
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-[#65736C]">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] text-[#4A5851]">
                 <li>
                   <Link to="/app" className="hover:text-[#174B3A]">
-                    Business Overview
+                    Business overview
                   </Link>
                 </li>
                 <li>
@@ -108,7 +113,7 @@ export function LandingFooter() {
                 </li>
                 <li>
                   <Link to="/app/inventory" className="hover:text-[#174B3A]">
-                    Inventory &amp; Spoilage
+                    Inventory &amp; spoilage
                   </Link>
                 </li>
                 <li>
@@ -118,7 +123,7 @@ export function LandingFooter() {
                 </li>
                 <li>
                   <Link to="/app/investments" className="hover:text-[#174B3A]">
-                    Investment Analysis
+                    Investment analysis
                   </Link>
                 </li>
                 <li>
@@ -130,8 +135,8 @@ export function LandingFooter() {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-2 border-t border-[#DDE3DD] pt-6 text-[11px] text-[#65736C] sm:flex-row sm:items-center sm:justify-between">
-            <span>Root Score Intelligence · Resource-Efficiency &amp; Investment Intelligence</span>
+          <div className="mt-8 flex flex-col gap-2 border-t border-[#DDE3DD] pt-6 text-[13px] text-[#4A5851] sm:flex-row sm:items-center sm:justify-between">
+            <span>Root Score Intelligence · Resource-efficiency &amp; investment intelligence</span>
             <span>No credit scoring or automated loan approval</span>
           </div>
         </div>

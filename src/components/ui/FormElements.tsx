@@ -37,7 +37,7 @@ export function FormField({
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-[#65736C]">{hint}</p>
+        <p className="text-xs leading-relaxed text-[#4A5851]">{hint}</p>
       ) : null}
     </div>
   );
@@ -62,7 +62,7 @@ export function SelectInput({
     <div className="relative">
       <select
         {...props}
-        className={`h-10 w-full appearance-none rounded-xl border border-[#DDE3DD] bg-white pr-9 pl-3.5 text-sm font-medium text-[#202B27] transition-colors duration-150 hover:border-[#347C65]/80 focus-visible:border-[#174B3A] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#174B3A]/20 ${className}`}
+        className={`h-[42px] w-full appearance-none rounded-xl border border-[#DDE3DD] bg-white pr-9 pl-3.5 text-sm font-medium text-[#202B27] transition-colors duration-150 hover:border-[#347C65]/80 focus-visible:border-[#174B3A] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#174B3A]/20 ${className}`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -71,7 +71,7 @@ export function SelectInput({
         ))}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#65736C]"
+        className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#4A5851]"
         aria-hidden="true"
       />
     </div>
@@ -85,7 +85,7 @@ export function TextInput({
   return (
     <input
       {...props}
-      className={`h-10 w-full rounded-xl border border-[#DDE3DD] bg-white px-3.5 text-sm text-[#202B27] placeholder:text-[#65736C] transition-colors duration-150 hover:border-[#347C65]/80 focus-visible:border-[#174B3A] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#174B3A]/20 disabled:cursor-not-allowed disabled:bg-[#F7F6F0] disabled:text-[#65736C] ${className}`}
+      className={`h-[42px] w-full rounded-xl border border-[#DDE3DD] bg-white px-3.5 text-sm text-[#202B27] placeholder:text-[#65736C] transition-colors duration-150 hover:border-[#347C65]/80 focus-visible:border-[#174B3A] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#174B3A]/20 disabled:cursor-not-allowed disabled:bg-[#F7F6F0] disabled:text-[#4A5851] ${className}`}
     />
   );
 }
@@ -99,7 +99,7 @@ export function TextareaInput({
     <textarea
       {...props}
       rows={rows}
-      className={`w-full rounded-xl border border-[#DDE3DD] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#202B27] placeholder:text-[#65736C] transition-colors duration-150 hover:border-[#347C65]/80 focus-visible:border-[#174B3A] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#174B3A]/20 disabled:cursor-not-allowed disabled:bg-[#F7F6F0] disabled:text-[#65736C] ${className}`}
+      className={`w-full rounded-xl border border-[#DDE3DD] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#202B27] placeholder:text-[#65736C] transition-colors duration-150 hover:border-[#347C65]/80 focus-visible:border-[#174B3A] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#174B3A]/20 disabled:cursor-not-allowed disabled:bg-[#F7F6F0] disabled:text-[#4A5851] ${className}`}
     />
   );
 }
