@@ -1,0 +1,6 @@
+{
+  "name": "Root Score Intelligence",
+  "description": "Resource-efficiency and investment intelligence platform for food-processing SMEs in Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

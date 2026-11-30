@@ -1,0 +1,955 @@
+ROOT SCORE INTELLIGENCE
+
+MASTER PRODUCT-WIDE UX/UI TRANSFORMATION
+
+Design mandate: Clarity in Motion
+
+You are now acting as the principal product designer, senior UX architect, design systems engineer and senior frontend implementation engineer for Root Score Intelligence.
+
+This is a product-wide UX and UI transformation.
+
+We are not requesting a cosmetic refresh, a colour adjustment or a generic dashboard redesign.
+
+We are establishing a coherent, premium, modern and human-centred product experience across the entire application.
+
+The outcome must be a product that feels contemporary, visually engaging, fluid, trustworthy, intuitive and exceptionally easy to understand.
+
+The core product promise is:
+
+Ease. Clarity. Precision.
+
+Every design and implementation decision must support this promise.
+
+⸻
+
+PART 1 — UNDERSTAND THE PRODUCT BEFORE DESIGNING
+
+Root Score Intelligence is a resource-efficiency and investment intelligence platform for SMEs, initially focused on food-processing businesses.
+
+It helps businesses understand how they use materials, manage production, experience spoilage and consume energy.
+
+It turns operational information into structured resource-efficiency insights and better-informed investment decisions.
+
+The platform is not a credit-scoring system, loan approval engine or default prediction system.
+
+Its value is in making complex operational and financial information understandable and actionable.
+
+Our audience includes:
+
+* SME owners.
+* Business operators.
+* Production managers.
+* Inventory and operations personnel.
+* Business administrators.
+* Financial and investment stakeholders.
+
+Some users are young and comfortable with modern digital products.
+
+Others may be older, less digitally experienced or unfamiliar with analytical software.
+
+The experience must therefore be modern without being intimidating, visually rich without being confusing, and technically capable without demanding technical knowledge from users.
+
+Product design philosophy
+
+The platform should feel like a modern premium software product, not traditional enterprise software.
+
+We want:
+
+* Freshness.
+* Visual depth.
+* Sophistication.
+* Subtle glass surfaces.
+* Fluid interactions.
+* Premium imagery.
+* Refined dimensional illustrations.
+* Intuitive cards.
+* Strong information hierarchy.
+* Personalised context.
+* Consistent navigation.
+* Clear communication.
+
+We do not want:
+
+* A dated corporate dashboard.
+* A collection of generic white cards.
+* A flat, lifeless interface.
+* Excessive information displayed simultaneously.
+* Generic AI-generated-looking illustrations.
+* Random gradients.
+* Unnecessary decorative elements.
+* Excessive glassmorphism.
+* Tiny text.
+* Confusing colours.
+* Excessive animations.
+* Pages that feel like unrelated products.
+
+⸻
+
+PART 2 — AUDIT THE EXISTING APPLICATION
+
+Before changing code, inspect the entire existing application.
+
+Inspect:
+
+* src/App.tsx
+* Application routing.
+* Shared AppShell.
+* Sidebar and navigation.
+* Existing design tokens and CSS.
+* Tailwind configuration and global styles.
+* All existing page components.
+* Reusable cards, tables, modals, drawers and forms.
+* Chart components.
+* Existing icons and illustrations.
+* Existing animation libraries.
+* Data services and types.
+* Existing responsive behaviour.
+
+Inspect every major page:
+
+1. Public landing page.
+2. Overview dashboard.
+3. Operations.
+4. Inventory and Spoilage.
+5. Energy.
+6. Performance.
+7. Investment Analysis.
+8. Reports.
+9. Business Profile.
+10. Other existing account and settings screens.
+
+Do not assume that all pages have been implemented to the same degree.
+
+Identify actual components, existing functionality and data dependencies.
+
+Produce a page-by-page audit identifying:
+
+* Visual problems.
+* Information hierarchy problems.
+* Usability problems.
+* Inconsistent patterns.
+* Missing interaction states.
+* Overloaded sections.
+* Unnecessary duplication.
+* Opportunities for reusable components.
+
+Then proceed with the transformation.
+
+Do not stop after producing the audit.
+
+⸻
+
+PART 3 — ESTABLISH THE DESIGN SYSTEM
+
+Create a consistent design system before refining individual pages.
+
+3.1 Brand palette
+
+Preserve the Root Score Intelligence brand identity.
+
+Primary palette:
+
+* Root Forest: #174B3A
+* Living Green: #347C65
+* Sage Mist: #E9EFE8
+* Warm Parchment: #F7F6F0
+* Citrus: #C6D65A
+* Harvest: #D9A441
+* Terracotta: #C96C55
+* Ink: #202B27
+* Slate: #65736C
+* Border: #DDE3DD
+* White: #FFFFFF
+
+Create semantic colour tokens for:
+
+* Primary actions.
+* Secondary actions.
+* Positive status.
+* Warning status.
+* Critical status.
+* Neutral information.
+* Disabled states.
+* Backgrounds.
+* Borders.
+* Interactive hover states.
+
+Never rely on colour alone to communicate meaning.
+
+Do not introduce random additional accent colours.
+
+3.2 Typography
+
+Primary typeface: Manrope.
+
+Technical and numerical typeface: IBM Plex Mono.
+
+Use a deliberate typographic scale:
+
+Element	Desktop size	Weight
+Main page heading	28–32px	650–700
+Section heading	20–22px	600–650
+Card heading	15–17px	600
+Body text	14–15px	400–500
+Supporting text	12–13px	400–500
+Key metric	28–36px	650–700
+Technical metadata	11–12px	400–500
+
+Mobile headings should scale appropriately without sacrificing readability.
+
+Never make essential information too small.
+
+3.3 Spacing system
+
+Use a consistent 4px-based spacing system.
+
+Core values:
+
+* 4px: micro spacing.
+* 8px: compact spacing.
+* 12px: internal element spacing.
+* 16px: standard component spacing.
+* 20px: card internal spacing.
+* 24px: section spacing.
+* 32px: major section spacing.
+* 40px: large layout spacing.
+* 48px: page-level separation.
+
+Do not introduce arbitrary spacing without reason.
+
+3.4 Layout grid
+
+Use these layout specifications as the desktop baseline:
+
+* Main application sidebar: approximately 248px.
+* Main content horizontal padding: 32px.
+* Maximum content width: approximately 1440px.
+* Desktop page header height: approximately 72–88px, depending on page content.
+* Standard card radius: 16px.
+* Large feature card radius: 20–24px.
+* Standard card padding: 20–24px.
+* Standard grid gap: 20–24px.
+
+Use a 12-column grid where appropriate.
+
+At desktop widths, maintain a consistent content alignment across pages.
+
+At tablet widths, reduce grid complexity and spacing.
+
+At mobile widths, use a single-column layout for primary content and carefully prioritise actions.
+
+These measurements are design targets. Adapt them to the existing application shell rather than creating conflicting or duplicated layout systems.
+
+3.5 Surface and glass design system
+
+Introduce a restrained glass-inspired visual language.
+
+Use three surface categories.
+
+SURFACE A — Primary surfaces:
+
+* Solid white or warm neutral.
+* Strong text contrast.
+* Clean borders.
+* Minimal shadow.
+* Used for forms, data tables and primary reading areas.
+
+SURFACE B — Glass surfaces:
+
+* Translucent white or pale green.
+* Subtle backdrop blur.
+* Thin translucent border.
+* Soft shadow.
+* Used for supporting insight cards, floating controls, secondary panels and selected feature cards.
+
+SURFACE C — Emphasis surfaces:
+
+* Forest green or deep neutral backgrounds.
+* Carefully controlled translucent highlights.
+* White or high-contrast text.
+* Used for important insights, selected actions and major feature moments.
+
+Suggested CSS treatment for glass surfaces:
+
+background: rgba(255, 255, 255, 0.72);
+
+backdrop-filter: blur(16px);
+
+border: 1px solid rgba(255, 255, 255, 0.72);
+
+box-shadow: 0 8px 28px rgba(23, 75, 58, 0.07);
+
+Use stronger or weaker transparency according to the background.
+
+Never use glass effects that compromise legibility.
+
+Avoid applying blur to every card.
+
+Use solid surfaces behind dense data, tables and long-form text.
+
+⸻
+
+PART 4 — CREATE A CLEAR INFORMATION HIERARCHY
+
+This is a critical requirement.
+
+The existing engine can produce detailed information. The interface must not display every available output simultaneously.
+
+Create three levels of information.
+
+LEVEL 1 — ESSENTIAL
+
+The user should immediately understand:
+
+* What is happening?
+* What matters most?
+* Is anything requiring attention?
+* What should I do next?
+
+This level should contain only the most relevant information.
+
+LEVEL 2 — SUPPORTING CONTEXT
+
+The user can explore:
+
+* Supporting trends.
+* Comparisons.
+* Relevant breakdowns.
+* Short explanations.
+* Evidence summaries.
+* Related records.
+
+LEVEL 3 — DETAILED INTELLIGENCE
+
+The user can deliberately explore:
+
+* Full calculations.
+* Assumptions.
+* Methodology.
+* Evidence provenance.
+* Scenario comparisons.
+* Historical records.
+* Detailed data.
+
+Use expandable sections, detail drawers, dedicated detail pages and progressive disclosure.
+
+Do not place every technical explanation on the main dashboard.
+
+Do not hide important uncertainty, missing data or limitations.
+
+Do not remove essential information simply to make a page look minimal.
+
+The objective is to make information easier to understand, not to remove its depth.
+
+⸻
+
+PART 5 — CARD-BASED INFORMATION DESIGN
+
+Cards should become an important part of the product’s information architecture.
+
+However, cards must have a clear purpose.
+
+Create reusable patterns for:
+
+1. Metric cards.
+2. Insight cards.
+3. Status cards.
+4. Action cards.
+5. Data summary cards.
+6. Chart cards.
+7. Evidence cards.
+8. Empty-state cards.
+9. Recommendation cards.
+10. Navigation and preview cards.
+
+A card should communicate a single coherent idea.
+
+A typical insight card should contain:
+
+* A clear title.
+* A relevant metric or finding.
+* A short explanation.
+* A meaningful status where applicable.
+* A next action or exploration link.
+
+Do not overcrowd cards.
+
+Avoid unnecessary repeated metadata.
+
+Do not create cards simply to put a border around every section.
+
+Use visual hierarchy to distinguish primary, supporting and tertiary information.
+
+Create consistent hover, focus, active and disabled states.
+
+⸻
+
+PART 6 — VISUALS AND ILLUSTRATION DIRECTION
+
+We need to significantly improve the visual quality of the platform.
+
+The existing use of simple SVG illustrations should not be the default visual solution.
+
+Retain SVG where appropriate for functional icons, technical diagrams and lightweight interface graphics.
+
+Introduce a more sophisticated visual asset strategy.
+
+Preferred visual approaches:
+
+A. Premium 3D visualisations.
+
+Use carefully crafted dimensional visual elements for:
+
+* Material flows.
+* Resource movement.
+* Energy consumption concepts.
+* Investment concepts.
+* Empty states where appropriate.
+
+B. Authentic photography.
+
+Use high-quality, relevant photography for:
+
+* Food processing.
+* Manufacturing.
+* Storage facilities.
+* Energy equipment.
+* Business environments.
+* The public website.
+
+C. Refined abstract visuals.
+
+Use restrained dimensional objects, translucent materials, soft lighting and layered compositions where they add meaning.
+
+D. Custom data visualisations.
+
+Create beautiful, precise and understandable diagrams using real structured data.
+
+Do not use generic AI robot images, brains, neural networks, random leaves or unrelated futuristic technology imagery.
+
+Do not use stock photography as decoration when it does not support the message.
+
+Use properly licensed assets.
+
+If the environment cannot retrieve external assets, do not pretend it has downloaded them. Use existing available assets, create local alternatives where appropriate and document the remaining asset requirements.
+
+All imagery must be optimised for performance.
+
+⸻
+
+PART 7 — MOTION AND INTERACTION SYSTEM
+
+The application must feel fluid and responsive.
+
+Use the existing motion library where available.
+
+Do not install another animation library unnecessarily.
+
+Define a consistent motion system.
+
+Suggested durations:
+
+* Hover and button feedback: 150–200ms.
+* Card transitions: 180–250ms.
+* Drawer and modal transitions: 220–300ms.
+* Page transitions: 200–300ms.
+* Larger storytelling transitions: 350–600ms.
+
+Use restrained easing curves.
+
+Implement where appropriate:
+
+* Gentle card entrance transitions.
+* Subtle hover elevation.
+* Smooth modal and drawer opening.
+* Animated chart entry.
+* Smooth tab changes.
+* Navigation transitions.
+* Expand and collapse transitions.
+* Number transitions for verified changing metrics.
+* Scroll-triggered reveals on the public website.
+* Carefully controlled layered card animations.
+
+Animations must be purposeful.
+
+Avoid:
+
+* Continuous floating on every component.
+* Bouncing cards.
+* Excessive parallax.
+* Large zoom effects.
+* Long loading animations.
+* Animations that delay access to important information.
+
+Respect prefers-reduced-motion.
+
+All interactive controls must remain usable without animations.
+
+⸻
+
+PART 8 — CONSISTENT APPLICATION SHELL
+
+Refine the existing application shell rather than replacing it unnecessarily.
+
+Establish consistency in:
+
+* Sidebar dimensions.
+* Sidebar navigation.
+* Active navigation states.
+* Icons.
+* Page headings.
+* Breadcrumbs.
+* Page actions.
+* Content alignment.
+* Section spacing.
+* Card design.
+* Page backgrounds.
+* Drawers.
+* Modals.
+* Notifications.
+* Tooltips.
+
+Use a consistent navigation pattern.
+
+Ensure users can identify their current location and understand how to move to related sections.
+
+The navigation must feel light, modern and easy to understand.
+
+Do not introduce duplicate navigation items.
+
+⸻
+
+PART 9 — PAGE-BY-PAGE UX SPECIFICATION
+
+Every page must have a clearly defined purpose and hierarchy.
+
+9.1 PUBLIC LANDING PAGE
+
+Purpose: Help an SME owner understand the product, its value and how to begin.
+
+Structure:
+
+1. Premium navigation header.
+2. Hero section.
+3. Operational problem.
+4. What Root Score Intelligence helps the business understand.
+5. How the platform works.
+6. Core product capabilities.
+7. Product experience preview.
+8. Better-informed investment decisions.
+9. Trust, transparency and evidence.
+10. Final call to action.
+
+The hero should be visually compelling, with a clear headline, concise supporting message and obvious primary action.
+
+Use the established positioning:
+
+Headline: “See what your resources are really producing.”
+
+Supporting message: “Understand how your business uses materials, manages production and consumes energy. Find opportunities to reduce avoidable losses and make better-informed investment decisions.”
+
+Create a polished visual narrative.
+
+Use authentic business imagery, carefully designed layered cards and restrained scroll-based storytelling.
+
+Do not make the landing page look like an internal dashboard.
+
+9.2 OVERVIEW DASHBOARD
+
+Purpose: Help the business owner understand the current state of their business.
+
+First screen priority:
+
+* Business identity and reporting period.
+* Data readiness and coverage.
+* Most important available performance indicators.
+* Important attention items.
+* One clear next action.
+
+Supporting sections:
+
+* Resource flow preview.
+* Operational insights preview.
+* Investment intelligence preview.
+* Recent activity preview.
+
+Do not display all available details simultaneously.
+
+Use expandable previews and links to dedicated pages.
+
+Clearly distinguish actual measured results, estimates, illustrative data and unavailable values.
+
+Do not invent metrics or imply missing data is zero.
+
+9.3 OPERATIONS
+
+Purpose: Record and understand production activity.
+
+Prioritise:
+
+* Page title and primary action.
+* Short production summary.
+* Production batch list.
+* Search and filters.
+* Clear empty states.
+* Guided production entry.
+* Production detail drawer.
+
+The production creation experience should feel like a well-designed guided workflow, not a cumbersome long form.
+
+Preserve existing validation and loss classifications.
+
+9.4 INVENTORY AND SPOILAGE
+
+Purpose: Understand available stock, stock movement and spoilage.
+
+Prioritise:
+
+* Current stock overview.
+* Important inventory alerts.
+* Main stock table.
+* Clear movement history.
+* Spoilage and loss breakdown.
+* Primary stock actions.
+
+Use distinct visual treatments for receiving, transferring, consuming, adjusting and recording spoilage.
+
+Do not confuse stock movements with losses.
+
+Preserve the five existing loss classifications.
+
+9.5 ENERGY
+
+Purpose: Understand how energy is consumed.
+
+Prioritise:
+
+* Energy overview.
+* Relevant consumption summaries.
+* Energy carrier breakdown.
+* Operational stage breakdown.
+* Energy records.
+* Add energy record action.
+
+Never combine unlike energy units without documented conversion.
+
+Keep units visible and understandable.
+
+9.6 PERFORMANCE
+
+Purpose: Understand how efficiently the business uses its resources.
+
+Prioritise:
+
+* Overall performance context.
+* Most important available indicators.
+* Material efficiency.
+* Production yield.
+* Spoilage.
+* Energy intensity.
+* Trends and supporting evidence.
+
+Each indicator should explain what it measures and what its value means.
+
+Do not use universal benchmarks without evidence.
+
+Provide detailed methodology only when the user explores the indicator.
+
+9.7 INVESTMENT ANALYSIS
+
+Purpose: Help the user evaluate whether an improvement opportunity makes financial sense.
+
+Prioritise:
+
+* Investment opportunity.
+* Proposed intervention.
+* Estimated investment cost.
+* Expected financial implications.
+* Savings and repayment comparison where supported.
+* Scenario overview.
+* Important assumptions and uncertainty.
+
+Do not present estimates as guaranteed savings.
+
+Do not imply that the platform approves loans or assesses borrower creditworthiness.
+
+Make assumptions accessible without overwhelming the first view.
+
+9.8 REPORTS
+
+Purpose: Help users understand and communicate their evidence.
+
+Prioritise:
+
+* Available reports.
+* Report descriptions.
+* Reporting period.
+* Data coverage.
+* Evidence status.
+* Clear report-generation actions.
+
+Reports should feel professionally designed and suitable for external sharing where appropriate.
+
+Do not fabricate verified results or lender acceptance.
+
+9.9 BUSINESS PROFILE
+
+Purpose: Maintain the identity and operational context of the business.
+
+Use a clear business identity area and separate sections for:
+
+* Business identity.
+* Business details.
+* Location and contact.
+* Operational profile.
+* Business contacts where supported.
+* Profile completeness.
+
+Keep business information distinct from personal account preferences.
+
+Do not invent fields or account functionality that the existing data model does not support.
+
+9.10 OTHER ACCOUNT AND SETTINGS PAGES
+
+Inspect their actual purpose and ensure they follow the same visual system.
+
+Do not merge unrelated business, user, team and application settings into one generic page.
+
+Do not invent functionality.
+
+⸻
+
+PART 10 — PERSONALISATION
+
+The interface should feel relevant to the user’s business and current work.
+
+Where the existing data supports it, use:
+
+* Business name.
+* Reporting period.
+* Relevant operational context.
+* Current data readiness.
+* Relevant outstanding actions.
+* Contextual recommendations.
+* Recently used workflows.
+
+Personalisation must be based on real available information.
+
+Do not fabricate business details, activity or recommendations.
+
+Do not create arbitrary greeting messages that add no value.
+
+The user should feel that the application understands the context of their business.
+
+⸻
+
+PART 11 — ACCESSIBILITY AND MULTI-GENERATIONAL USABILITY
+
+The application must work for both younger and older users.
+
+Requirements:
+
+* Comfortable readable text.
+* Clear labels.
+* Strong contrast.
+* Large enough click targets.
+* Obvious interactive controls.
+* Understandable language.
+* Predictable navigation.
+* Clear status labels.
+* Helpful validation.
+* Minimal dependence on hover.
+* Keyboard accessibility.
+* Reduced-motion support.
+
+Do not use small, pale grey text for essential information.
+
+Do not rely solely on icons to explain important actions.
+
+Do not make interface navigation unnecessarily unconventional.
+
+Modern design must not become a usability obstacle.
+
+⸻
+
+PART 12 — RESPONSIVE DESIGN
+
+Verify:
+
+* 1440 × 900 desktop.
+* 1280 × 800 laptop.
+* Tablet layout.
+* 390 × 844 mobile.
+
+Do not merely shrink desktop content.
+
+Reorganise the information hierarchy appropriately.
+
+On mobile:
+
+* Keep primary actions visible.
+* Stack cards naturally.
+* Simplify secondary navigation.
+* Use readable tables or deliberate mobile alternatives.
+* Prevent horizontal overflow.
+* Preserve access to important information.
+
+⸻
+
+PART 13 — IMPLEMENTATION SAFEGUARDS
+
+This is a visual and interaction transformation, not a backend redevelopment.
+
+CRITICAL:
+
+1. Preserve the existing React, TypeScript, Vite and Tailwind architecture.
+2. Preserve existing routes.
+3. Preserve the existing AppShell and functioning navigation.
+4. Preserve working operational workflows.
+5. Preserve data models and existing validation.
+6. Preserve mock-service boundaries.
+7. Do not invent backend endpoints.
+8. Do not change PostgreSQL schemas.
+9. Do not duplicate authoritative engine calculations in the frontend.
+10. Do not fabricate metrics or evidence.
+11. Do not present mock persistence as permanent storage.
+12. Do not break existing CSV import workflows.
+13. Do not remove functionality merely to simplify the appearance.
+14. Do not install unnecessary dependencies.
+15. Do not introduce inconsistent one-off design systems on individual pages.
+
+If a visual improvement requires a functional change, document the dependency before implementing it.
+
+Use reusable shared components wherever appropriate.
+
+Create a coherent design token system rather than hardcoding slightly different styles on every page.
+
+⸻
+
+PART 14 — EXECUTION STRATEGY
+
+Implement the transformation in controlled phases, but maintain one coherent design direction.
+
+PHASE A — Design system and shared shell.
+
+* Establish tokens.
+* Refine global typography.
+* Refine application background.
+* Refine sidebar.
+* Refine buttons.
+* Refine card patterns.
+* Refine drawers and modals.
+* Establish motion standards.
+
+PHASE B — Core user experience.
+
+* Refine Overview.
+* Refine Business Profile.
+* Refine Operations.
+* Refine Inventory.
+* Refine Energy.
+
+PHASE C — Intelligence experience.
+
+* Refine Performance.
+* Refine Investment Analysis.
+* Refine Reports.
+* Refine account and settings pages.
+
+PHASE D — Public website.
+
+* Refine the landing page.
+* Improve imagery.
+* Improve storytelling.
+* Introduce suitable scroll interactions.
+* Ensure consistency with the product.
+
+PHASE E — Final product-wide QA.
+
+* Test navigation.
+* Test interactions.
+* Test empty states.
+* Test populated states.
+* Test mobile.
+* Test accessibility.
+* Test existing workflows.
+* Run production build and TypeScript checks.
+
+Do not stop after Phase A and report the transformation as complete.
+
+Continue through the phases within the available environment. If execution limits prevent completion, provide a precise checkpoint listing completed pages, remaining pages and modified files so work can resume without repeating previous changes.
+
+⸻
+
+PART 15 — VISUAL QUALITY ACCEPTANCE CRITERIA
+
+The final application must satisfy the following.
+
+VISUAL QUALITY:
+
+* It feels like one coherent premium product.
+* The visual language is fresher and more contemporary.
+* Glass effects are tasteful and controlled.
+* Illustrations feel sophisticated.
+* Cards communicate clear individual ideas.
+* Colours create a meaningful hierarchy.
+* Important information attracts attention naturally.
+
+USER EXPERIENCE:
+
+* Every page has a clear purpose.
+* Users can understand the first screen without studying it.
+* Secondary information is discoverable.
+* Actions are obvious.
+* Empty states explain what to do next.
+* Technical information is understandable.
+* The application works for inexperienced as well as experienced users.
+
+CONSISTENCY:
+
+* Shared components behave consistently.
+* Page headers follow a common system.
+* Spacing and typography are consistent.
+* Navigation is predictable.
+* Interaction patterns are familiar.
+* No page feels like it belongs to a different product.
+
+FUNCTIONALITY:
+
+* Existing working workflows remain functional.
+* No false success messages.
+* No invented calculations.
+* No fake data persistence.
+* No broken routes.
+* No TypeScript errors.
+* No avoidable console errors.
+
+⸻
+
+FINAL INSTRUCTION
+
+We are not pursuing minimalism for its own sake.
+
+We are pursuing clarity.
+
+We are not pursuing glassmorphism for its own sake.
+
+We are pursuing visual depth and a contemporary experience.
+
+We are not pursuing animations for their own sake.
+
+We are pursuing fluidity and continuity.
+
+We are not reducing information because the product is simple.
+
+We are organising information because the product is intelligent.
+
+The platform must deliver on its promise:
+
+Ease. Clarity. Precision.
+
+A user should not have to work hard to understand the software that is supposed to make their business easier to understand.
+
+Make deliberate design decisions. Inspect existing implementation. Reuse what works. Improve what does not. Preserve functionality. Do not guess where the code or existing product model provides the answer.
+
+Deliver a coherent, complete and professionally refined experience.

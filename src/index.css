@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Primary */
+  --color-root-forest: #174b3a;
+  --color-living-green: #347c65;
+
+  /* Foundation */
+  --color-sage-mist: #e9efe8;
+  --color-warm-parchment: #f7f6f0;
+
+  /* Accents */
+  --color-citrus: #c6d65a;
+  --color-harvest: #d9a441;
+  --color-terracotta: #c96c55;
+
+  /* Neutrals */
+  --color-ink: #202b27;
+  --color-slate: #65736c;
+  --color-border: #dde3dd;
+  --color-white: #ffffff;
+}
+
+@layer base {
+  :root {
+    --rs-root-forest: #174b3a;
+    --rs-living-green: #347c65;
+    --rs-sage-mist: #e9efe8;
+    --rs-warm-parchment: #f7f6f0;
+    --rs-citrus: #c6d65a;
+    --rs-harvest: #d9a441;
+    --rs-terracotta: #c96c55;
+    --rs-ink: #202b27;
+    --rs-slate: #65736c;
+    --rs-border: #dde3dd;
+    --rs-white: #ffffff;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--rs-warm-parchment);
+    color: var(--rs-ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Three-tier surface architecture: Primary (Solid), Glass (Frosted Support), Emphasis (Deep Accent) */
+.rs-surface-primary {
+  background-color: #ffffff;
+  border-color: #dde3dd;
+  box-shadow: 0 1px 2px rgba(23, 75, 58, 0.04);
+}
+
+.rs-surface-glass {
+  background-color: rgba(255, 255, 255, 0.76);
+  border-color: rgba(23, 75, 58, 0.11);
+  box-shadow: 0 8px 28px rgba(23, 75, 58, 0.065);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.rs-surface-glass-sage {
+  background-color: rgba(233, 239, 232, 0.72);
+  border-color: rgba(23, 75, 58, 0.13);
+  box-shadow: 0 8px 24px rgba(23, 75, 58, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.rs-surface-emphasis {
+  background: radial-gradient(
+      120% 120% at 100% 0%,
+      rgba(52, 124, 101, 0.42) 0%,
+      rgba(23, 75, 58, 0) 60%
+    ),
+    #174b3a;
+  border-color: #174b3a;
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(23, 75, 58, 0.14);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
